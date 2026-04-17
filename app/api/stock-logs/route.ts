@@ -1,0 +1,21 @@
+import { NextResponse } from 'next/server';
+import { StockLogService } from '@/services/stock-log.service';
+
+export async function GET() {
+  try {
+    const logs = await StockLogService.getAll();
+    return NextResponse.json(logs);
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message || 'Failed to fetch stock logs' }, { status: 500 });
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const data = await req.json();
+    const result = await StockLogService.create(data);
+    return NextResponse.json(result, { status: 201 });
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message || 'Failed to create stock log' }, { status: 500 });
+  }
+}

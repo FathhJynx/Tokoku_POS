@@ -1,0 +1,228 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  admin
+  manager
+  cashier
+}
+
+model User {
+  id            String   @id @default(uuid())
+  username      String   @unique
+  email         String   @unique
+  password_hash String
+  role          Role
+  pin_code      String?
+
+  shifts      Shift[]
+  sales       Sale[]
+  stock_logs  StockLog[]
+  audit_logs  AuditLog[]
+  stores      StoreMember[]
+}
+
+model Store {
+  id          Int           @id @default(autoincrement())
+  slug        String        @unique @default(uuid())
+  name        String
+  logo_url    String?
+  address     String?       @db.Text
+  phone       String?
+  description String?       @db.Text
+  created_at  DateTime      @default(now())
+
+  members    StoreMember[]
+  categories Category[]
+  products   Product[]
+  shifts     Shift[]
+  sales      Sale[]
+}
+
+model StoreMember {
+  user_id  String
+  store_id Int
+
+  user     User  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  store    Store @relation(fields: [store_id], references: [id], onDelete: Cascade)
+
+  @@id([user_id, store_id])
+}
+
+model Category {
+  id       Int    @id @default(autoincrement())
+  store_id Int    @default(1)
+  name     String
+
+  store    Store  @relation(fields: [store_id], references: [id], onDelete: Cascade)
+  products Product[]
+}
+
+model Product {
+  id                  Int       @id @default(autoincrement())
+  store_id            Int
+  category_id         Int
+  sku                 String    @unique
+  name                String
+  purchase_price      Decimal   @db.Decimal(10, 2)
+  selling_price       Decimal   @db.Decimal(10, 2)
+  current_stock       Int       @default(0)
+  min_stock_threshold Int       @default(0)
+
+  store      Store    @relation(fields: [store_id], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [category_id], references: [id])
+  sale_items SaleItem[]
+  po_items   PoItem[]
+  stock_logs StockLog[]
+}
+
+enum ShiftStatus {
+  open
+  closed
+}
+
+model Shift {
+  id                     Int         @id @default(autoincrement())
+  store_id               Int
+  user_id                String
+  opening_time           DateTime    @default(now())
+  closing_time           DateTime?
+  opening_balance        Decimal     @db.Decimal(10, 2)
+  actual_closing_balance Decimal?    @db.Decimal(10, 2)
+  status                 ShiftStatus @default(open)
+
+  store  Store @relation(fields: [store_id], references: [id], onDelete: Cascade)
+  user   User  @relation(fields: [user_id], references: [id])
+  sales  Sale[]
+  cash_logs ShiftCashLog[]
+}
+
+enum CashLogType {
+  in
+  out
+}
+
+model ShiftCashLog {
+  id          Int      @id @default(autoincrement())
+  shift_id    Int
+  amount      Decimal  @db.Decimal(10, 2)
+  type        CashLogType
+  description String
+  created_at  DateTime @default(now())
+
+  shift Shift @relation(fields: [shift_id], references: [id])
+}
+
+enum PaymentMethod {
+  cash
+  transfer
+  qris
+}
+
+model Sale {
+  id             Int           @id @default(autoincrement())
+  store_id       Int
+  shift_id       Int
+  user_id        String
+  total_amount   Decimal       @db.Decimal(10, 2)
+  payment_method PaymentMethod
+  created_at     DateTime      @default(now())
+  
+  store      Store      @relation(fields: [store_id], references: [id], onDelete: Cascade)
+
+  shift      Shift      @relation(fields: [shift_id], references: [id])
+  user       User       @relation(fields: [user_id], references: [id])
+  sale_items SaleItem[]
+}
+
+model SaleItem {
+  id         Int     @id @default(autoincrement())
+  sale_id    Int
+  product_id Int
+  quantity   Int
+  unit_price Decimal @db.Decimal(10, 2)
+  subtotal   Decimal @db.Decimal(10, 2)
+
+  sale    Sale    @relation(fields: [sale_id], references: [id])
+  product Product @relation(fields: [product_id], references: [id])
+}
+
+model Supplier {
+  id             Int    @id @default(autoincrement())
+  name           String
+  contact_person String?
+  phone          String?
+
+  purchase_orders PurchaseOrder[]
+}
+
+enum PoStatus {
+  open
+  closed
+  partial
+  cancelled
+}
+
+model PurchaseOrder {
+  id          Int      @id @default(autoincrement())
+  supplier_id Int
+  total_cost  Decimal  @db.Decimal(10, 2)
+  status      PoStatus @default(open)
+  created_at  DateTime @default(now())
+
+  supplier Supplier @relation(fields: [supplier_id], references: [id])
+  po_items PoItem[]
+}
+
+model PoItem {
+  id                Int     @id @default(autoincrement())
+  po_id             Int
+  product_id        Int
+  quantity          Int
+  received_quantity Int     @default(0)
+  unit_cost         Decimal @db.Decimal(10, 2)
+
+  purchase_order PurchaseOrder @relation(fields: [po_id], references: [id])
+  product        Product       @relation(fields: [product_id], references: [id])
+}
+
+enum StockLogType {
+  sale
+  restock
+  adjustment
+  return
+}
+
+model StockLog {
+  id              Int          @id @default(autoincrement())
+  product_id      Int
+  user_id         String
+  type            StockLogType
+  quantity_change Int
+  reference_id    String?
+  created_at      DateTime     @default(now())
+
+  product Product @relation(fields: [product_id], references: [id])
+  user    User    @relation(fields: [user_id], references: [id])
+}
+
+model AuditLog {
+  id           Int      @id @default(autoincrement())
+  user_id      String
+  action       String
+  target_table String
+  old_values   Json?
+  new_values   Json?
+  created_at   DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [id])
+}
