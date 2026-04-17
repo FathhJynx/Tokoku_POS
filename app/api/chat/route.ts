@@ -127,7 +127,7 @@ INSTRUKSI SISTEM POS UNTUK AI (WAJIB DIIKUTI):
       ...messages
     ];
 
-    const apiKey = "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";
+    const apiKey = process.env.OPENROUTER_API_KEY;
 
     // Panggil OpenRouter API dengan skema Fallback (Routing) agar tahan banting terhadap limit
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
