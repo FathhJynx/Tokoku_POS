@@ -5,7 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { defaultRouteByRole } from "@/lib/access";
 import { mockAccounts, mockUsers, roleOptions } from "@/lib/mock-data";
 import { ToastProvider, useToast } from "@/components/ui/toast";
-import { type UserProfile, type UserRole } from "@/lib/types";
+import { type UserProfile, type UserRole } from "@/types";
 
 interface AppContextValue {
   currentUser: UserProfile | null;

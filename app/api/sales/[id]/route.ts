@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { SaleService } from '@/services/sale.service';
+import { SaleService } from '@/server/services/sale.service';
 
 export async function GET(req: Request, props: { params: Promise<{ id: string }> }) {
   try {

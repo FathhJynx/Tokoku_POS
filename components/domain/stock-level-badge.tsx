@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { type InventoryLevel } from "@/lib/types";
+import { type InventoryLevel } from "@/types";
 
 export function StockLevelBadge({ level }: { level: InventoryLevel }) {
   if (level === "aman") {

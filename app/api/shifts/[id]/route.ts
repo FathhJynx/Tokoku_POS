@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { ShiftService } from '@/services/shift.service';
+import { ShiftService } from '@/server/services/shift.service';
 
 export async function GET(req: Request, props: { params: Promise<{ id: string }> }) {
   try {

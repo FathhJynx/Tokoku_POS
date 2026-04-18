@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { UserService } from '@/services/user.service';
+import { UserService } from '@/server/services/user.service';
 
 export async function GET() {
   try {

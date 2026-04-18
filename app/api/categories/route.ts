@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { CategoryService } from '@/services/category.service';
+import { CategoryService } from '@/server/services/category.service';
 
 export async function GET(req: Request) {
   try {

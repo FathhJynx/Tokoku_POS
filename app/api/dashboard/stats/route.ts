@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { DashboardService } from '@/services/dashboard.service';
+import { DashboardService } from '@/server/services/dashboard.service';
 
 export async function GET(req: Request) {
   try {

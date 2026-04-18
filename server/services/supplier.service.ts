@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@/server/db/prisma';
 
 export class SupplierService {
   static async getAll(storeId: number) {

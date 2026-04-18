@@ -10,7 +10,7 @@ import {
   type RoleOption,
   type ShiftSession,
   type UserProfile
-} from "@/lib/types";
+} from "@/types";
 
 export const roleOptions: RoleOption[] = [
   { id: "cashier", label: "Kasir", description: "Layanan cepat untuk transaksi harian toko kelontong." },

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { StockLogService } from '@/services/stock-log.service';
+import { StockLogService } from '@/server/services/stock-log.service';
 
 export async function GET() {
   try {

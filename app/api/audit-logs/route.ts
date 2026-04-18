@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { AuditLogService } from '@/services/audit-log.service';
+import { AuditLogService } from '@/server/services/audit-log.service';
 
 export async function GET(req: Request) {
   try {

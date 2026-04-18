@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { type DashboardMetric } from "@/lib/types";
+import { type DashboardMetric } from "@/types";
 import { cn } from "@/lib/utils";
 
 const toneClasses = {

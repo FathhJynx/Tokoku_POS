@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@/server/db/prisma';
 import { Prisma } from '@prisma/client';
 
 export class UserService {

@@ -1,5 +1,5 @@
 import type { Route } from "next";
-import { type UserRole } from "@/lib/types";
+import { type UserRole } from "@/types";
 
 export const roleRouteAccess: Record<UserRole, Route[]> = {
   cashier: ["/kasir", "/inventaris", "/stock-opname"],
