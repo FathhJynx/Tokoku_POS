@@ -67,6 +67,9 @@ export class DashboardService {
     // 5. Chart Data based on Period
     const chartData = await this.getFinanceChartData(storeId, period);
 
+    // 6. Detailed Finance History
+    const financeHistory = await this.getFinanceHistory(storeId);
+
     return {
       salesToday: Number(salesToday._sum.total_amount || 0),
       activeTransactionsCount,
@@ -75,6 +78,7 @@ export class DashboardService {
       totalIncome: Number(totalIncome._sum.total_amount || 0),
       totalExpense,
       chartData,
+      financeHistory,
       salesHistory: chartData.slice(-7).map(d => ({ date: d.label, amount: d.income })) // For backward compatibility
     };
   }
@@ -138,6 +142,102 @@ export class DashboardService {
     }));
 
     return results;
+  }
+
+  /**
+   * Fetches detailed transaction history for income and expense entries.
+   * Returns a unified timeline of recent financial activity.
+   */
+  static async getFinanceHistory(storeId?: number) {
+    const storeWhere = storeId ? { store_id: storeId } : {};
+    const history: any[] = [];
+
+    // Income: Recent sales
+    const recentSales = await prisma.sale.findMany({
+      where: storeWhere,
+      include: {
+        user: { select: { username: true } },
+        sale_items: { include: { product: { select: { name: true } } } }
+      },
+      orderBy: { created_at: 'desc' },
+      take: 20,
+    });
+    for (const s of recentSales) {
+      history.push({
+        id: `sale-${s.id}`,
+        type: 'income',
+        category: 'Penjualan',
+        description: `${s.sale_items.length} item — ${s.payment_method === 'cash' ? 'Tunai' : s.payment_method.toUpperCase()}`,
+        amount: Number(s.total_amount),
+        user: s.user?.username || '-',
+        date: s.created_at,
+      });
+    }
+
+    // Expense: Cash Out logs
+    const recentCashOut = await prisma.shiftCashLog.findMany({
+      where: { shift: storeWhere, type: 'out' },
+      include: { shift: { include: { user: { select: { username: true } } } } },
+      orderBy: { created_at: 'desc' },
+      take: 15,
+    });
+    for (const c of recentCashOut) {
+      history.push({
+        id: `cash-${c.id}`,
+        type: 'expense',
+        category: 'Kas Keluar',
+        description: c.note || 'Pengeluaran operasional',
+        amount: Number(c.amount),
+        user: c.shift?.user?.username || '-',
+        date: c.created_at,
+      });
+    }
+
+    // Expense: Restock
+    const recentRestock = await prisma.stockLog.findMany({
+      where: { product: storeWhere, type: 'restock' },
+      include: {
+        product: { select: { name: true } },
+        user: { select: { username: true } },
+      },
+      orderBy: { created_at: 'desc' },
+      take: 15,
+    });
+    for (const r of recentRestock) {
+      const cost = Math.abs(r.quantity_change) * Number(r.purchase_price);
+      history.push({
+        id: `restock-${r.id}`,
+        type: 'expense',
+        category: 'Restock',
+        description: `${r.product?.name || 'Produk'} × ${Math.abs(r.quantity_change)}`,
+        amount: cost,
+        user: r.user?.username || '-',
+        date: r.created_at,
+      });
+    }
+
+    // Expense: Purchase Orders
+    const recentPo = await prisma.purchaseOrder.findMany({
+      where: { ...storeWhere, status: { in: ['closed', 'partial'] } },
+      include: { supplier: { select: { name: true } } },
+      orderBy: { created_at: 'desc' },
+      take: 10,
+    });
+    for (const po of recentPo) {
+      history.push({
+        id: `po-${po.id}`,
+        type: 'expense',
+        category: 'Purchase Order',
+        description: `PO #${po.id} — ${po.supplier?.name || 'Supplier'}`,
+        amount: Number(po.total_cost),
+        user: '-',
+        date: po.created_at,
+      });
+    }
+
+    // Sort by date descending and limit
+    history.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return history.slice(0, 30);
   }
 }
 

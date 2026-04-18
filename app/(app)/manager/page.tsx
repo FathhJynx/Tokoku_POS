@@ -27,7 +27,7 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
-import { TrendingUp, TrendingDown, DollarSign, ArrowUpRight, ArrowDownRight, Wallet } from "lucide-react";
+import { TrendingUp, TrendingDown, DollarSign, ArrowUpRight, ArrowDownRight, Wallet, History, ShoppingCart, Receipt, Package, Truck } from "lucide-react";
 
 export default function ManagerPage() {
   const { currentUser, isReady } = useAppState();
@@ -35,6 +35,8 @@ export default function ManagerPage() {
   const [loading, setLoading] = React.useState(true);
   const [period, setPeriod] = React.useState<'day' | 'month' | 'year'>('month');
   const [lastUpdated, setLastUpdated] = React.useState<string>("Baru saja");
+  const [historyFilter, setHistoryFilter] = React.useState<'all' | 'income' | 'expense'>('all');
+
 
   const fetchStats = async () => {
     if (!currentUser?.storeId) return;
@@ -228,6 +230,109 @@ export default function ManagerPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Finance History Section */}
+      <Card className="border-white/70 bg-white/90 shadow-sm rounded-[32px]">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 p-6 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-slate-900 rounded-2xl flex items-center justify-center">
+              <History className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <CardTitle className="text-lg">Histori Keuangan</CardTitle>
+              <CardDescription>Catatan transaksi pemasukan dan pengeluaran terbaru.</CardDescription>
+            </div>
+          </div>
+          <div className="flex gap-1 bg-slate-100 p-1 rounded-xl">
+            {(['all', 'income', 'expense'] as const).map((f) => (
+              <button
+                key={f}
+                onClick={() => setHistoryFilter(f)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  historyFilter === f
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                {f === 'all' ? 'Semua' : f === 'income' ? 'Pemasukan' : 'Pengeluaran'}
+              </button>
+            ))}
+          </div>
+        </CardHeader>
+        <CardContent className="px-6 pb-6">
+          <div className="space-y-2 max-h-[450px] overflow-y-auto pr-2">
+            {stats?.financeHistory && stats.financeHistory.length > 0 ? (
+              stats.financeHistory
+                .filter((item: any) => historyFilter === 'all' || item.type === historyFilter)
+                .map((item: any) => {
+                  const isIncome = item.type === 'income';
+                  const categoryIcons: Record<string, React.ReactNode> = {
+                    'Penjualan': <ShoppingCart className="w-4 h-4" />,
+                    'Kas Keluar': <Receipt className="w-4 h-4" />,
+                    'Restock': <Package className="w-4 h-4" />,
+                    'Purchase Order': <Truck className="w-4 h-4" />,
+                  };
+                  
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex items-center gap-4 p-4 rounded-2xl border border-slate-100 bg-slate-50/50 hover:bg-slate-50 transition-colors"
+                    >
+                      {/* Icon */}
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                        isIncome ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-500'
+                      }`}>
+                        {categoryIcons[item.category] || (isIncome ? <ArrowUpRight className="w-4 h-4" /> : <ArrowDownRight className="w-4 h-4" />)}
+                      </div>
+
+                      {/* Info */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-0.5">
+                          <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md ${
+                            isIncome ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600'
+                          }`}>
+                            {item.category}
+                          </span>
+                          <span className="text-[10px] text-slate-400 font-mono">
+                            {item.user}
+                          </span>
+                        </div>
+                        <p className="text-sm font-medium text-slate-700 truncate">
+                          {item.description}
+                        </p>
+                      </div>
+
+                      {/* Amount & Date */}
+                      <div className="text-right shrink-0">
+                        <p className={`text-sm font-black ${isIncome ? 'text-emerald-600' : 'text-red-500'}`}>
+                          {isIncome ? '+' : '-'}Rp{item.amount.toLocaleString('id-ID')}
+                        </p>
+                        <p className="text-[10px] text-slate-400 font-mono mt-0.5">
+                          {new Date(item.date).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: '2-digit' })}
+                          {' '}
+                          {new Date(item.date).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })
+            ) : (
+              <div className="py-16 text-center text-slate-400">
+                <History className="w-10 h-10 mx-auto mb-3 opacity-30" />
+                <p className="font-semibold">Belum ada histori transaksi</p>
+                <p className="text-xs mt-1">Data akan muncul setelah ada transaksi penjualan atau pengeluaran.</p>
+              </div>
+            )}
+            {stats?.financeHistory && 
+              stats.financeHistory.filter((i: any) => historyFilter === 'all' || i.type === historyFilter).length === 0 &&
+              stats.financeHistory.length > 0 && (
+              <div className="py-10 text-center text-slate-400">
+                <p className="font-semibold text-sm">Tidak ada data untuk filter "{historyFilter === 'income' ? 'Pemasukan' : 'Pengeluaran'}"</p>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       <section className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
         <Card className="border-white/70 bg-white/90 rounded-[32px]">
