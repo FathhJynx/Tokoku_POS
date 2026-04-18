@@ -15,9 +15,11 @@ import {
   Globe,
   MonitorSmartphone,
   CheckCircle2,
-  CircleSlash2,
-  Cpu,
-  Layers
+  Wifi,
+  MousePointerClick,
+  Store,
+  Sparkles,
+  ArrowUpRight
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAppState } from "@/components/providers/app-provider";
@@ -34,52 +36,50 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-50 selection:bg-sky-500/30 overflow-hidden relative font-sans">
-      {/* Dynamic Background Elements */}
-      <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] rounded-full bg-sky-600/10 blur-[150px] pointer-events-none animate-pulse" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-600/10 blur-[150px] pointer-events-none animate-pulse shadow-2xl" />
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/grid-me.png')] opacity-[0.03] pointer-events-none" />
+    <div className="min-h-screen bg-white text-slate-900 selection:bg-blue-500/20 overflow-hidden relative font-sans scroll-smooth">
 
-      {/* Floating Glass Navbar */}
-      <nav className="fixed top-6 inset-x-0 z-50 flex justify-center px-6">
-        <div className="w-full max-w-5xl h-16 rounded-3xl border border-white/10 bg-slate-950/40 backdrop-blur-2xl flex items-center justify-between px-8 shadow-2xl shadow-sky-500/5">
-          <div className="flex items-center gap-3 group cursor-pointer">
-            <div className="relative">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-400 via-indigo-500 to-purple-600 flex items-center justify-center shadow-lg group-hover:rotate-12 transition-all duration-500">
-                <Layers className="w-6 h-6 text-white" />
-              </div>
-              <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-white flex items-center justify-center">
-                 <Cpu className="w-2.5 h-2.5 text-indigo-600" />
-              </div>
+      {/* ════════ Subtle Background Orbs ════════ */}
+      <div className="absolute top-[-15%] right-[-5%] w-[50%] h-[50%] rounded-full bg-blue-100/60 blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-[-10%] left-[-5%] w-[40%] h-[40%] rounded-full bg-amber-100/50 blur-[120px] pointer-events-none" />
+      <div className="absolute top-[50%] left-[30%] w-[25%] h-[25%] rounded-full bg-sky-100/40 blur-[100px] pointer-events-none" />
+
+      {/* ════════════════════════════════════════════════════════════════
+          NAVBAR — Clean white glass with logo colors
+      ════════════════════════════════════════════════════════════════ */}
+      <nav className="fixed top-5 inset-x-0 z-50 flex justify-center px-6">
+        <div className="w-full max-w-5xl h-[64px] rounded-2xl border border-slate-200/80 bg-white/80 backdrop-blur-2xl flex items-center justify-between px-7 shadow-[0_4px_24px_rgba(0,0,0,0.06)]">
+          
+          {/* Brand */}
+          <div className="flex items-center gap-3 group cursor-pointer" onClick={() => router.push('/')}>
+            <div className="w-10 h-10 rounded-xl bg-white border border-slate-100 shadow-sm flex items-center justify-center overflow-hidden group-hover:shadow-md group-hover:scale-105 transition-all duration-300">
+              <img src="/logo.png" alt="Tokoku" className="w-8 h-8 object-contain" />
             </div>
             <div className="flex flex-col leading-none">
-              <span className="text-xl font-black tracking-tighter text-white">TOKOKU</span>
-              <span className="text-[8px] font-bold tracking-[0.2em] text-sky-400">ECOSYSTEM</span>
+              <span className="text-lg font-black tracking-tight text-[#0f2b4a]">Tokoku</span>
+              <span className="text-[7px] font-bold tracking-[0.25em] text-amber-500 uppercase">Retail Solutions</span>
             </div>
           </div>
           
-          <div className="hidden md:flex items-center gap-8 text-sm font-semibold tracking-wide text-slate-400">
-            <a href="#features" className="hover:text-white transition-colors">SOLUSI</a>
-            <a href="#pricing" className="hover:text-white transition-colors">HARGA</a>
-            <a href="#" className="hover:text-white transition-colors">KONTAK</a>
+          {/* Nav Links */}
+          <div className="hidden md:flex items-center gap-8 text-[11px] font-semibold tracking-[0.12em] text-slate-400 uppercase">
+            <a href="#features" className="hover:text-[#0f2b4a] transition-colors duration-300">Solusi</a>
+            <a href="#pricing" className="hover:text-[#0f2b4a] transition-colors duration-300">Harga</a>
+            <a href="#" className="hover:text-[#0f2b4a] transition-colors duration-300">Kontak</a>
           </div>
 
-          <div className="flex items-center gap-3">
+          {/* Auth Buttons */}
+          <div className="flex items-center gap-2.5">
             {isReady && currentUser ? (
-               <div className="flex gap-2">
-                 {currentUser.role === 'manager' && (
-                    <Button variant="outline" className="border-white/10 text-black hover:bg-white/5 rounded-2xl px-5 h-10 font-bold transition-all" onClick={() => router.push('/kelola')}>
-                      Kelola Bisnis
-                    </Button>
-                 )}
-               </div>
+               <Button className="bg-[#0f2b4a] text-white hover:bg-[#1a3d5c] rounded-xl px-5 h-9 font-bold text-xs shadow-sm" onClick={() => router.push('/kelola')}>
+                 Dashboard
+               </Button>
             ) : (
                <>
-                 <button className="text-xs font-bold tracking-widest text-slate-300 hover:text-white px-4 h-10 transition-colors uppercase" onClick={() => router.push('/auth/login')}>
+                 <button className="text-[11px] font-semibold tracking-wide text-slate-500 hover:text-[#0f2b4a] px-3 h-9 transition-colors" onClick={() => router.push('/auth/login')}>
                    Masuk
                  </button>
-                 <Button className="bg-sky-500 text-white hover:bg-sky-400 rounded-2xl px-6 h-10 font-bold transition-all shadow-xl active:scale-95 shadow-sky-500/20" onClick={() => router.push('/auth/register')}>
-                   DAFTAR
+                 <Button className="bg-[#0f2b4a] text-white hover:bg-[#1a3d5c] rounded-xl px-5 h-9 font-bold text-xs shadow-sm active:scale-95 transition-all" onClick={() => router.push('/auth/register')}>
+                   Daftar Gratis
                  </Button>
                </>
             )}
@@ -87,181 +87,216 @@ export default function LandingPage() {
         </div>
       </nav>
 
+      {/* ════════════════════════════════════════════════════════════════
+          HERO SECTION — Clean white with vibrant logo accents
+      ════════════════════════════════════════════════════════════════ */}
       <main className="pt-40 pb-20 relative z-10">
-        {/* Futuristic Hero Section */}
-        <section className="max-w-7xl mx-auto px-6 text-center flex flex-col items-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-sky-400 mb-10 backdrop-blur-md">
-            <span className="w-2 h-2 rounded-full bg-sky-400 animate-ping" />
-            <span className="tracking-[0.2em] uppercase">Infrastruktur Manajemen Retail Terpadu</span>
+        <section className="max-w-6xl mx-auto px-6 text-center flex flex-col items-center">
+          
+          {/* Pill Badge */}
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-100 text-[11px] font-semibold text-blue-600 mb-10">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span className="tracking-wide">Platform Manajemen Retail #1 di Indonesia</span>
           </div>
           
-          <h1 className="text-6xl md:text-8xl font-black tracking-tighter max-w-6xl mb-8 leading-[0.9] text-white">
-            Transformasi Digital <br className="hidden md:block" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-400 animate-gradient-x">Manajemen Multi-Cabang.</span>
+          {/* Main Heading */}
+          <h1 className="text-5xl md:text-7xl lg:text-[80px] font-black tracking-tight max-w-5xl mb-7 leading-[1.05]">
+            <span className="text-[#0f2b4a]">Kelola Semua Toko </span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-sky-500 to-amber-500">Dalam Satu Klik.</span>
           </h1>
           
-          <p className="text-lg md:text-xl text-slate-300 max-w-3xl mb-14 leading-relaxed font-medium opacity-80">
-            Satu pusat kendali untuk mengelola seluruh rantai bisnis Anda dengan efisiensi maksimal. 
-            Automasi inventaris, pemantauan transaksi *real-time*, dan audit keuangan dalam satu ekosistem yang aman.
+          {/* Subtitle */}
+          <p className="text-lg md:text-xl text-slate-500 max-w-2xl mb-12 leading-relaxed">
+            Automasi inventaris, pantau transaksi <span className="text-blue-600 font-semibold">real-time</span>, dan audit keuangan multi-cabang — semuanya di satu dashboard yang simpel dan powerful.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center gap-6">
+          {/* CTA Buttons */}
+          <div className="flex flex-col sm:flex-row items-center gap-4">
             {isReady && currentUser ? (
-              <div className="flex flex-wrap justify-center gap-4">
-                 {currentUser.role === 'manager' && (
-                    <Button size="xl" className="h-16 px-10 text-lg rounded-[20px] bg-sky-600 hover:bg-sky-700 text-white shadow-[0_20px_40px_rgba(14,165,233,0.3)] hover:-translate-y-1 transition-all duration-300 font-black group" onClick={() => router.push('/kelola')}>
-                       KELOLA UNIT BISNIS <LayoutDashboard className="w-5 h-5 ml-2" />
-                    </Button>
-                 )}
-              </div>
-            ) : (
-              <Button size="xl" className="h-16 px-10 text-lg rounded-[20px] bg-white text-slate-950 hover:bg-sky-500 hover:text-white shadow-[0_20px_40px_rgba(255,255,255,0.1)] hover:-translate-y-1 transition-all duration-300 font-black group" onClick={() => router.push('/auth/register')}>
-                MULAI IMPLEMENTASI DIGITAL <ChevronRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+              <Button size="xl" className="h-14 px-8 text-base rounded-2xl bg-[#0f2b4a] text-white hover:bg-[#1a3d5c] shadow-lg shadow-[#0f2b4a]/15 hover:-translate-y-0.5 transition-all duration-300 font-bold group" onClick={() => router.push(defaultRouteByRole[currentUser.role])}>
+                 Buka Dashboard <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
               </Button>
-            )}
-            
-            {!currentUser && (
-               <button className="flex items-center gap-2.5 h-16 px-8 rounded-[20px] border border-white/10 bg-white/5 hover:bg-white/10 transition-all font-bold" onClick={() => router.push('/auth/login')}>
-                  <PlayCircle className="w-5 h-5 text-sky-400" />
-                  Masuk Akun
-               </button>
+            ) : (
+              <>
+                <Button size="xl" className="h-14 px-8 text-base rounded-2xl bg-[#0f2b4a] text-white hover:bg-[#1a3d5c] shadow-lg shadow-[#0f2b4a]/15 hover:-translate-y-0.5 transition-all duration-300 font-bold group" onClick={() => router.push('/auth/register')}>
+                  Mulai Gratis <ChevronRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                </Button>
+                <button className="flex items-center gap-2 h-14 px-6 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 transition-all font-semibold text-slate-600 hover:text-[#0f2b4a] text-sm" onClick={() => router.push('/auth/login')}>
+                   <PlayCircle className="w-4 h-4 text-blue-500" />
+                   Masuk Akun
+                </button>
+              </>
             )}
           </div>
 
-          {/* Value Tags */}
-          <div className="mt-20 flex flex-wrap justify-center gap-8 md:gap-16 opacity-40">
-             <div className="flex items-center gap-2 text-[10px] font-black tracking-widest"><ShieldCheck className="w-4 h-4" /> ENKRIPSI DATA END-TO-END</div>
-             <div className="flex items-center gap-2 text-[10px] font-black tracking-widest"><MonitorSmartphone className="w-4 h-4" /> AKSESIBILITAS MULTI-PLATFORM</div>
-             <div className="flex items-center gap-2 text-[10px] font-black tracking-widest"><BarChart3 className="w-4 h-4" /> ANALITIK PREDIKTIF</div>
+          {/* Trust Row */}
+          <div className="mt-20 flex flex-wrap justify-center gap-8 md:gap-14">
+             <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.12em] text-slate-400 uppercase">
+               <div className="w-6 h-6 rounded-lg bg-blue-50 flex items-center justify-center"><ShieldCheck className="w-3.5 h-3.5 text-blue-500" /></div>
+               Enkripsi Data
+             </div>
+             <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.12em] text-slate-400 uppercase">
+               <div className="w-6 h-6 rounded-lg bg-sky-50 flex items-center justify-center"><Wifi className="w-3.5 h-3.5 text-sky-500" /></div>
+               Sinkronisasi Real-Time
+             </div>
+             <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.12em] text-slate-400 uppercase">
+               <div className="w-6 h-6 rounded-lg bg-amber-50 flex items-center justify-center"><BarChart3 className="w-3.5 h-3.5 text-amber-500" /></div>
+               Analitik Prediktif
+             </div>
+             <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.12em] text-slate-400 uppercase">
+               <div className="w-6 h-6 rounded-lg bg-emerald-50 flex items-center justify-center"><Store className="w-3.5 h-3.5 text-emerald-500" /></div>
+               Multi-Cabang
+             </div>
           </div>
         </section>
 
-        {/* Bento Layout Section */}
-        <section id="features" className="max-w-7xl mx-auto px-6 py-32">
-           <div className="flex flex-col md:flex-row justify-between items-end gap-6 mb-16">
-             <div className="space-y-4 text-left">
-               <h2 className="text-4xl md:text-5xl font-black text-white leading-tight">Solusi Operasional <br/> Skala Korporasi.</h2>
-               <div className="h-1 w-32 bg-sky-500 rounded-full" />
+        {/* ════════════════════════════════════════════════════════════════
+            FEATURES — Card grid with logo blue/amber accents
+        ════════════════════════════════════════════════════════════════ */}
+        <section id="features" className="max-w-6xl mx-auto px-6 py-28 scroll-mt-28">
+           <div className="text-center mb-16">
+             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-100 text-[11px] font-semibold text-amber-600 mb-5">
+               <Zap className="w-3.5 h-3.5" /> Fitur Unggulan
              </div>
-             <p className="text-slate-400 max-w-sm text-lg text-left md:text-right">Infrastruktur yang dirancang untuk menjaga stabilitas data pada volume transaksi yang masif.</p>
+             <h2 className="text-4xl md:text-5xl font-black text-[#0f2b4a] mb-4 tracking-tight">Semua yang Anda Butuhkan.</h2>
+             <p className="text-slate-500 text-lg max-w-xl mx-auto">Infrastruktur korporasi, dalam paket yang mudah dipakai siapa saja.</p>
            </div>
 
-           <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
-             <div className="md:col-span-2 group relative h-[450px] rounded-[30px] border border-white/10 bg-gradient-to-br from-slate-950 to-black p-12 overflow-hidden hover:border-sky-500/50 transition-all duration-700">
-                <div className="absolute top-[-20%] right-[-10%] w-80 h-80 bg-sky-500/10 rounded-full blur-[80px]" />
-                <div className="h-full flex flex-col justify-end">
-                   <div className="w-14 h-14 rounded-2xl bg-sky-500/20 flex items-center justify-center mb-8">
-                      <LayoutDashboard className="w-7 h-7 text-sky-400" />
+           <div className="grid md:grid-cols-3 gap-5">
+             {/* Feature 1 — Dashboard */}
+             <div className="md:col-span-2 group relative rounded-3xl border border-slate-100 bg-gradient-to-br from-blue-50/80 to-white p-10 hover:shadow-xl hover:shadow-blue-100/50 transition-all duration-500 overflow-hidden">
+                <div className="absolute top-[-20%] right-[-10%] w-60 h-60 bg-blue-100/40 rounded-full blur-[60px] pointer-events-none" />
+                <div className="relative z-10">
+                   <div className="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center mb-6">
+                      <LayoutDashboard className="w-6 h-6 text-blue-600" />
                    </div>
-                   <h3 className="text-3xl font-black text-white mb-4">Pusat Kendali Manajerial</h3>
-                   <p className="text-slate-400 text-lg max-w-lg">
-                      Kelola seluruh profil cabang toko, personil kasir, dan mitra pemasok Anda melalui satu antarmuka sentral yang intuitif dan terintegrasi secara penuh.
+                   <h3 className="text-2xl font-black text-[#0f2b4a] mb-3">Pusat Kendali Manajerial</h3>
+                   <p className="text-slate-500 max-w-md leading-relaxed">
+                      Kelola cabang, personil kasir, dan supplier dari satu dashboard sentral yang intuitif dan terintegrasi.
                    </p>
                 </div>
              </div>
 
-             <div className="group rounded-[30px] border border-white/10 bg-slate-900/20 p-10 hover:border-indigo-500/50 transition-all duration-700 flex flex-col">
-                <div className="w-14 h-14 rounded-2xl bg-indigo-500/20 flex items-center justify-center mb-10">
-                   <ShieldCheck className="w-7 h-7 text-indigo-400" />
+             {/* Feature 2 — Security */}
+             <div className="group rounded-3xl border border-slate-100 bg-gradient-to-br from-sky-50/60 to-white p-10 hover:shadow-xl hover:shadow-sky-100/50 transition-all duration-500">
+                <div className="w-12 h-12 rounded-2xl bg-sky-100 flex items-center justify-center mb-6">
+                   <ShieldCheck className="w-6 h-6 text-sky-600" />
                 </div>
-                <h3 className="text-2xl font-black text-white mb-4">Akses Terisolasi</h3>
-                <p className="text-slate-400">Setiap gerai beroperasi dalam ekosistem yang terisolasi secara digital untuk menjamin privasi dan keamanan data antar cabang bisnis Anda.</p>
+                <h3 className="text-xl font-black text-[#0f2b4a] mb-3">Akses Terisolasi</h3>
+                <p className="text-slate-500 leading-relaxed text-sm">Setiap gerai beroperasi dalam lingkungan digital terisolasi untuk privasi data antar cabang.</p>
              </div>
 
-             <div className="group rounded-[30px] border border-white/10 bg-slate-900/20 p-10 hover:border-emerald-500/50 transition-all duration-700">
-                <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 flex items-center justify-center mb-10">
-                   <BarChart3 className="w-7 h-7 text-emerald-400" />
+             {/* Feature 3 — Stock */}
+             <div className="group rounded-3xl border border-slate-100 bg-gradient-to-br from-amber-50/60 to-white p-10 hover:shadow-xl hover:shadow-amber-100/50 transition-all duration-500">
+                <div className="w-12 h-12 rounded-2xl bg-amber-100 flex items-center justify-center mb-6">
+                   <BarChart3 className="w-6 h-6 text-amber-600" />
                 </div>
-                <h3 className="text-2xl font-black text-white mb-4">Integrasi Stok Mutakhir</h3>
-                <p className="text-slate-400">Pembaruan inventaris dilakukan secara otomasi dalam satuan milidetik pasca transaksi, mengeliminasi risiko diskrepansi stok fisik.</p>
+                <h3 className="text-xl font-black text-[#0f2b4a] mb-3">Stok Otomatis</h3>
+                <p className="text-slate-500 leading-relaxed text-sm">Inventaris diperbarui secara otomatis setiap transaksi, menghilangkan risiko selisih stok.</p>
              </div>
 
-             <div className="md:col-span-2 group relative rounded-[30px] border border-white/10 bg-gradient-to-br from-slate-950 to-black p-12 overflow-hidden hover:border-purple-500/50 transition-all duration-700 flex items-center">
+             {/* Feature 4 — API */}
+             <div className="md:col-span-2 group relative rounded-3xl border border-slate-100 bg-gradient-to-br from-orange-50/50 to-white p-10 hover:shadow-xl hover:shadow-orange-100/50 transition-all duration-500 overflow-hidden flex items-center gap-8">
                 <div className="flex-1">
-                   <div className="w-14 h-14 rounded-2xl bg-purple-500/20 flex items-center justify-center mb-8">
-                      <Code2 className="w-7 h-7 text-purple-400" />
+                   <div className="w-12 h-12 rounded-2xl bg-orange-100 flex items-center justify-center mb-6">
+                      <Code2 className="w-6 h-6 text-orange-600" />
                    </div>
-                   <h3 className="text-3xl font-black text-white mb-4">Arsitektur Terbuka (API)</h3>
-                   <p className="text-slate-400 text-lg max-w-sm">Hubungkan TokoKu dengan sistem ERP eksternal atau aplikasi pihak ketiga melalui dokumentasi API standar industri yang komprehensif.</p>
+                   <h3 className="text-2xl font-black text-[#0f2b4a] mb-3">Arsitektur Terbuka (API)</h3>
+                   <p className="text-slate-500 max-w-sm leading-relaxed">Hubungkan Tokoku dengan ERP atau sistem lainnya melalui API standar industri yang terdokumentasi.</p>
                 </div>
-                <div className="hidden lg:block w-1/3 opacity-20 transform rotate-12">
-                   <Cpu className="w-48 h-48 text-white" />
+                <div className="hidden lg:flex w-32 h-32 items-center justify-center opacity-[0.08]">
+                   <MousePointerClick className="w-full h-full text-orange-500" />
                 </div>
              </div>
            </div>
         </section>
 
-        {/* Pricing Section (Formal Language) */}
-        <section id="pricing" className="max-w-7xl mx-auto px-6 py-32 text-center">
-           <div className="mb-20">
-              <h2 className="text-4xl md:text-5xl font-black text-white mb-6">Investasi Berkelanjutan.</h2>
-              <p className="text-slate-400 text-lg max-w-2xl mx-auto">Kami menawarkan struktur pembiayaan yang transparan tanpa biaya tersembunyi untuk mendukung skalabilitas bisnis Anda.</p>
+        {/* ════════════════════════════════════════════════════════════════
+            PRICING — Clean cards with blue/amber accents
+        ════════════════════════════════════════════════════════════════ */}
+        <section id="pricing" className="max-w-6xl mx-auto px-6 py-28 scroll-mt-28">
+           <div className="text-center mb-16">
+              <h2 className="text-4xl md:text-5xl font-black text-[#0f2b4a] mb-4 tracking-tight">Harga Transparan.</h2>
+              <p className="text-slate-500 text-lg max-w-xl mx-auto">Tanpa biaya tersembunyi. Skalakan bisnis Anda kapan saja.</p>
            </div>
 
-           <div className="grid md:grid-cols-3 gap-8 items-center text-left">
-              <div className="rounded-[40px] border border-white/5 bg-slate-900/20 p-10 group">
-                 <h3 className="text-lg font-bold text-slate-500 mb-4 tracking-widest uppercase">Edisi Inisiasi</h3>
-                 <div className="flex items-baseline gap-1 mb-8">
-                    <span className="text-4xl font-black text-white">Bebas Biaya</span>
+           <div className="grid md:grid-cols-3 gap-5 items-stretch">
+              {/* Free */}
+              <div className="rounded-3xl border border-slate-100 bg-white p-9 hover:shadow-lg hover:shadow-slate-100 transition-all duration-500 flex flex-col">
+                 <h3 className="text-xs font-bold text-slate-400 mb-4 tracking-[0.2em] uppercase">Starter</h3>
+                 <div className="mb-7">
+                    <span className="text-4xl font-black text-[#0f2b4a]">Gratis</span>
                  </div>
-                 <div className="space-y-4 mb-10 text-sm text-slate-400">
-                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-sky-500" /> Satu Lokasi Operasional</div>
-                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-sky-500" /> Katalog hingga 50 SKU</div>
-                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-sky-500" /> Laporan Standar</div>
+                 <div className="space-y-3.5 mb-10 text-sm text-slate-500 flex-1">
+                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" /> 1 Lokasi Toko</div>
+                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" /> Hingga 50 Produk</div>
+                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" /> Laporan Dasar</div>
                  </div>
-                 <Button variant="outline" className="w-full h-14 rounded-2xl text-black border-white/10">Registrasi Dasar</Button>
+                 <Button variant="outline" className="w-full h-12 rounded-xl border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 font-semibold text-sm transition-all" onClick={() => router.push('/auth/register')}>Mulai Gratis</Button>
               </div>
 
-              <div className="rounded-[40px] border-2 border-sky-500 bg-slate-900 p-12 shadow-2xl relative md:scale-105">
-                 <div className="absolute top-0 right-0 bg-sky-500 text-white px-6 py-2 text-[10px] font-black tracking-widest uppercase rounded-bl-2xl font-mono">POPULER</div>
-                 <h3 className="text-lg font-bold text-sky-400 mb-4 tracking-widest uppercase">Enterprise Pro</h3>
-                 <div className="flex items-baseline gap-1 mb-8">
-                    <span className="text-4xl font-black text-white">IDR 149k</span>
-                    <span className="text-slate-500 text-sm">/ bulan</span>
+              {/* Pro — Highlighted */}
+              <div className="rounded-3xl border-2 border-[#0f2b4a] bg-[#0f2b4a] p-9 shadow-xl shadow-[#0f2b4a]/10 relative flex flex-col md:-my-3">
+                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-4 py-1 text-[9px] font-black tracking-[0.2em] uppercase rounded-full shadow-md">Populer</div>
+                 <h3 className="text-xs font-bold text-sky-400 mb-4 tracking-[0.2em] uppercase mt-2">Enterprise Pro</h3>
+                 <div className="mb-7 flex items-baseline gap-1.5">
+                    <span className="text-4xl font-black text-white">149k</span>
+                    <span className="text-sky-300/60 text-sm font-medium">/ bulan</span>
                  </div>
-                 <div className="space-y-4 mb-10 text-sm text-slate-100">
-                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-sky-400" /> Cabang Tanpa Batas</div>
-                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-sky-400" /> SKU Tanpa Batas</div>
-                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-sky-400" /> Dashboard Analitik Lanjut</div>
-                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-sky-400" /> Alur Pengadaan & PO</div>
+                 <div className="space-y-3.5 mb-10 text-sm text-sky-100/80 flex-1">
+                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" /> Cabang Tanpa Batas</div>
+                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" /> Produk Tanpa Batas</div>
+                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" /> Dashboard Analitik</div>
+                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" /> Alur Pengadaan & PO</div>
+                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" /> AI Assistant</div>
                  </div>
-                 <Button className="w-full h-14 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white shadow-lg font-black">IMPLEMENTASI PRO</Button>
+                 <Button className="w-full h-12 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-bold text-sm shadow-lg shadow-amber-500/20 transition-all" onClick={() => router.push('/auth/register')}>Pilih Enterprise</Button>
               </div>
 
-              <div className="rounded-[40px] border border-white/5 bg-slate-900/20 p-10">
-                 <h3 className="text-lg font-bold text-slate-500 mb-4 tracking-widest uppercase">Lisensi Khusus</h3>
-                 <div className="flex items-baseline gap-1 mb-8">
-                    <span className="text-4xl font-black text-white">Negosiasi</span>
+              {/* Custom */}
+              <div className="rounded-3xl border border-slate-100 bg-white p-9 hover:shadow-lg hover:shadow-slate-100 transition-all duration-500 flex flex-col">
+                 <h3 className="text-xs font-bold text-slate-400 mb-4 tracking-[0.2em] uppercase">Custom</h3>
+                 <div className="mb-7">
+                    <span className="text-4xl font-black text-[#0f2b4a]">Negosiasi</span>
                  </div>
-                 <div className="space-y-4 mb-10 text-sm text-slate-400">
-                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-indigo-500" /> Server Terdedikasi</div>
-                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-indigo-500" /> Integrasi ERP Custom</div>
-                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-indigo-500" /> Layanan Konsultasi On-Site</div>
+                 <div className="space-y-3.5 mb-10 text-sm text-slate-500 flex-1">
+                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" /> Server Terdedikasi</div>
+                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" /> Integrasi ERP Custom</div>
+                    <div className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" /> Konsultasi On-Site</div>
                  </div>
-                 <Button variant="outline" className="w-full h-14 rounded-2xl text-black border-white/10">Hubungi Representatif</Button>
+                 <Button variant="outline" className="w-full h-12 rounded-xl border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 font-semibold text-sm transition-all">Hubungi Kami</Button>
               </div>
            </div>
         </section>
 
-        {/* Final CTA Area */}
-        <section className="max-w-6xl mx-auto px-6 py-24">
-          <div className="relative rounded-[50px] bg-sky-600 p-16 md:p-24 text-center overflow-hidden shadow-2xl">
-            <div className="relative z-10 space-y-8">
-               <h2 className="text-5xl md:text-7xl font-black text-white leading-tight tracking-tighter">
-                  Mulai Efisiensi <br /> Operasional Anda.
+        {/* ════════════════════════════════════════════════════════════════
+            CTA BANNER — Gradient blue matching logo
+        ════════════════════════════════════════════════════════════════ */}
+        <section className="max-w-5xl mx-auto px-6 py-20">
+          <div className="relative rounded-[36px] bg-gradient-to-br from-[#0f2b4a] via-[#1a3d5c] to-[#0f2b4a] p-14 md:p-20 text-center overflow-hidden shadow-2xl shadow-[#0f2b4a]/15">
+            {/* Decorative orbs */}
+            <div className="absolute top-[-30%] right-[-10%] w-[50%] h-[50%] rounded-full bg-sky-500/10 blur-[80px] pointer-events-none" />
+            <div className="absolute bottom-[-20%] left-[-10%] w-[40%] h-[40%] rounded-full bg-amber-500/8 blur-[60px] pointer-events-none" />
+            
+            <div className="relative z-10 space-y-7">
+               <div className="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/10 flex items-center justify-center mx-auto mb-2">
+                 <img src="/logo.png" alt="Tokoku" className="w-10 h-10 object-contain" />
+               </div>
+               <h2 className="text-4xl md:text-5xl font-black text-white leading-tight tracking-tight">
+                  Mulai Digitalisasi <br /> Toko Anda Hari Ini.
                </h2>
-               <p className="text-sky-100 text-xl max-w-2xl mx-auto leading-relaxed font-medium">
-                  Bergabunglah bersama ratusan entitas bisnis yang telah memodernisasi manajemen retail mereka bersama TokoKu.
+               <p className="text-sky-200/70 text-lg max-w-xl mx-auto leading-relaxed">
+                  Bergabung bersama ratusan bisnis retail yang telah memodernisasi manajemen mereka bersama Tokoku.
                </p>
                
-               <div className="pt-8 flex flex-wrap justify-center gap-6">
+               <div className="pt-4 flex flex-wrap justify-center gap-4">
                   {isReady && currentUser ? (
-                    <Button size="xl" className="h-20 px-12 text-xl rounded-[24px] bg-white text-sky-600 hover:bg-slate-100 font-black shadow-2xl transition-all" onClick={handleDashboardRedirect}>
-                       AKSES DASBOR
+                    <Button size="xl" className="h-14 px-10 text-base rounded-2xl bg-white text-[#0f2b4a] hover:bg-amber-50 font-black shadow-xl transition-all hover:-translate-y-0.5" onClick={handleDashboardRedirect}>
+                       Buka Dashboard <ArrowUpRight className="w-4 h-4 ml-2" />
                     </Button>
                   ) : (
-                    <Button size="xl" className="h-20 px-12 text-xl rounded-[24px] bg-white text-sky-600 hover:bg-slate-100 font-black shadow-2xl transition-all" onClick={() => router.push('/auth/register')}>
-                       DAFTAR SEKARANG
+                    <Button size="xl" className="h-14 px-10 text-base rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-white hover:from-amber-300 hover:to-orange-400 font-black shadow-xl shadow-amber-500/20 transition-all hover:-translate-y-0.5" onClick={() => router.push('/auth/register')}>
+                       Daftar Sekarang — Gratis <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
                   )}
                </div>
@@ -270,31 +305,26 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-white/5 py-16 text-center bg-[#020617]">
-         <div className="flex flex-col items-center gap-6">
-            <div className="flex items-center gap-3">
-               <Layers className="w-6 h-6 text-sky-500" />
-               <span className="text-xl font-bold tracking-tighter text-white">TOKOKU ECOSYSTEM</span>
+      {/* ════════════════════════════════════════════════════════════════
+          FOOTER — Light minimal
+      ════════════════════════════════════════════════════════════════ */}
+      <footer className="border-t border-slate-100 py-14 text-center bg-slate-50/50">
+         <div className="flex flex-col items-center gap-5">
+            <div className="flex items-center gap-2.5">
+               <div className="w-8 h-8 rounded-lg bg-white border border-slate-100 shadow-sm flex items-center justify-center overflow-hidden">
+                 <img src="/logo.png" alt="Tokoku" className="w-6 h-6 object-contain" />
+               </div>
+               <span className="text-base font-black tracking-tight text-[#0f2b4a]">Tokoku</span>
+               <span className="text-[9px] font-bold tracking-[0.15em] text-amber-500 uppercase">Retail Solutions</span>
             </div>
-            <div className="flex gap-8 text-[10px] font-bold tracking-widest text-slate-500 uppercase">
-               <a href="#" className="hover:text-white transition-colors">Kebijakan Privasi</a>
-               <a href="#" className="hover:text-white transition-colors">Syarat Ketentuan</a>
-               <a href="#" className="hover:text-white transition-colors">Dokumentasi API</a>
+            <div className="flex gap-8 text-[10px] font-semibold tracking-[0.12em] text-slate-400 uppercase">
+               <a href="#" className="hover:text-[#0f2b4a] transition-colors">Privasi</a>
+               <a href="#" className="hover:text-[#0f2b4a] transition-colors">Syarat & Ketentuan</a>
+               <a href="#" className="hover:text-[#0f2b4a] transition-colors">API Docs</a>
             </div>
-            <p className="text-slate-600 text-[10px] font-mono tracking-[0.3em] mt-4 uppercase">© 2026 TokoKu Digital Ecosystem. All rights reserved.</p>
+            <p className="text-slate-300 text-[10px] tracking-[0.2em] mt-2 uppercase">© 2026 Tokoku Retail Solutions. All rights reserved.</p>
          </div>
       </footer>
-
-      <style jsx global>{`
-        @keyframes gradient-x {
-          0%, 100% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-        }
-        .animate-gradient-x {
-          background-size: 200% 200%;
-          animation: gradient-x 15s ease infinite;
-        }
-      `}</style>
     </div>
   );
 }

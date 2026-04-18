@@ -6,21 +6,17 @@ import {
   Copy, 
   Plus, 
   Store as StoreIcon, 
-  UserPlus, 
   LogOut, 
   ArrowRight, 
   Loader2,
   Building2,
   ShieldCheck,
-  LayoutDashboard,
-  ExternalLink,
-  ChevronRight,
   PlusCircle,
-  Layers
+  ChevronRight
 } from "lucide-react";
 import { useAppState } from "@/components/providers/app-provider";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
@@ -80,73 +76,71 @@ export default function KelolaTokoPage() {
     }
   };
 
-
-
   if (!isReady) return null;
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.18),_transparent_32%),radial-gradient(circle_at_bottom_right,_rgba(245,158,11,0.16),_transparent_28%),linear-gradient(180deg,#f3f6ef_0%,#eef2ff_100%)] text-slate-900 relative overflow-hidden flex flex-col">
-      {/* Cinematic Background Accents */}
-      <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-sky-500/5 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[50%] h-[50%] bg-indigo-500/5 blur-[120px] pointer-events-none" />
+    <div className="min-h-screen bg-white text-slate-900 relative overflow-hidden flex flex-col">
+      {/* Background */}
+      <div className="absolute top-[-15%] right-[-5%] w-[50%] h-[50%] rounded-full bg-blue-50 blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-[-10%] left-[-5%] w-[40%] h-[40%] rounded-full bg-amber-50 blur-[100px] pointer-events-none" />
 
       {/* Header */}
-      <header className="fixed top-0 inset-x-0 z-50 flex justify-center px-6 pt-6">
-        <div className="w-full max-w-7xl h-20 rounded-[32px] border border-white/70 bg-white/80 backdrop-blur-2xl flex items-center justify-between px-8 shadow-panel">
+      <header className="fixed top-0 inset-x-0 z-50 flex justify-center px-6 pt-5">
+        <div className="w-full max-w-6xl h-16 rounded-2xl border border-slate-200/80 bg-white/80 backdrop-blur-2xl flex items-center justify-between px-7 shadow-[0_4px_24px_rgba(0,0,0,0.06)]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center">
-              <Layers className="w-6 h-6 text-white" />
+            <div className="w-9 h-9 rounded-xl bg-white border border-slate-100 shadow-sm flex items-center justify-center overflow-hidden">
+              <img src="/logo.png" alt="Tokoku" className="w-7 h-7 object-contain" />
             </div>
             <div>
-              <h1 className="text-xl font-black tracking-tighter text-slate-900 leading-none">TOKOKU</h1>
-              <p className="text-[10px] font-bold tracking-[0.2em] text-sky-600 uppercase mt-1">Unit Management</p>
+              <h1 className="text-base font-black tracking-tight text-[#0f2b4a] leading-none">Tokoku</h1>
+              <p className="text-[8px] font-bold tracking-[0.2em] text-amber-500 uppercase mt-0.5">Unit Management</p>
             </div>
           </div>
-          <div className="flex items-center gap-6 font-semibold text-slate-500 text-sm">
-             <div className="hidden md:flex items-center gap-2 border-r border-slate-200 pr-6 mr-6">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                <span className="text-slate-900">Admin: {currentUser?.name}</span>
+          <div className="flex items-center gap-5 text-sm">
+             <div className="hidden md:flex items-center gap-2 text-slate-500 border-r border-slate-100 pr-5">
+                <ShieldCheck className="w-3.5 h-3.5 text-blue-500" />
+                <span className="font-semibold text-[#0f2b4a] text-xs">{currentUser?.name}</span>
              </div>
-             <button onClick={logout} className="flex items-center gap-2 hover:text-red-500 transition-colors">
-                <LogOut className="w-4 h-4" /> Keluar
+             <button onClick={logout} className="flex items-center gap-1.5 text-slate-400 hover:text-red-500 transition-colors text-xs font-semibold">
+                <LogOut className="w-3.5 h-3.5" /> Keluar
              </button>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-7xl mx-auto px-6 pt-40 pb-20 relative z-10 font-sans">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
-          <div className="space-y-4">
-             <h2 className="text-6xl font-black tracking-tighter text-slate-900 leading-[0.9]">Ekosistem <br/><span className="text-sky-600">Bisnis Anda.</span></h2>
-             <p className="text-slate-500 max-w-md font-medium leading-relaxed text-lg">Kelola pendaftaran cabang baru, otoritas personil, dan pantau seluruh unit usaha dalam satu antarmuka sentral.</p>
+      <main className="flex-1 w-full max-w-6xl mx-auto px-6 pt-32 pb-20 relative z-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+          <div>
+             <h2 className="text-4xl font-black tracking-tight text-[#0f2b4a] mb-2">Unit Bisnis Anda</h2>
+             <p className="text-slate-500 max-w-md text-sm leading-relaxed">Kelola cabang toko, tambah unit baru, dan akses terminal POS dari sini.</p>
           </div>
           
           <Dialog>
             <DialogTrigger asChild>
-              <Button size="xl" className="h-16 px-10 rounded-2xl bg-slate-900 text-white hover:bg-slate-800 font-bold shadow-2xl transition-all duration-300 group">
-                BUKA CABANG BARU <PlusCircle className="w-5 h-5 ml-2 group-hover:rotate-90 transition-transform" />
+              <Button className="h-11 px-6 rounded-xl bg-[#0f2b4a] text-white hover:bg-[#1a3d5c] font-bold text-xs shadow-md shadow-[#0f2b4a]/10 transition-all group">
+                <PlusCircle className="w-4 h-4 mr-2 group-hover:rotate-90 transition-transform" /> Tambah Cabang
               </Button>
             </DialogTrigger>
-            <DialogContent className="bg-white/95 backdrop-blur-3xl border-white/70 rounded-[40px] p-0 overflow-hidden shadow-2xl">
-              <div className="bg-slate-900 p-8 text-white">
+            <DialogContent className="bg-white border-slate-200 rounded-2xl p-0 overflow-hidden shadow-xl">
+              <div className="bg-[#0f2b4a] p-7 text-white">
                 <DialogHeader>
-                  <DialogTitle className="text-2xl font-black tracking-tight">Expand Bisnis Anda</DialogTitle>
-                  <DialogDescription className="text-slate-400">Daftarkan lokasi atau unit usaha baru Anda ke dalam ekosistem TokoKu Digital.</DialogDescription>
+                  <DialogTitle className="text-xl font-black tracking-tight">Buka Cabang Baru</DialogTitle>
+                  <DialogDescription className="text-sky-200/50">Daftarkan lokasi usaha baru ke dalam ekosistem Tokoku.</DialogDescription>
                 </DialogHeader>
               </div>
-              <div className="p-8 space-y-6">
-                <div className="space-y-2">
-                  <label className="text-sm font-bold text-slate-500 tracking-widest uppercase">Nama Cabang / Toko</label>
+              <div className="p-7 space-y-5">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-500 ml-1">Nama Cabang</label>
                   <Input 
-                    placeholder="Contoh: TokoKu Cibaduyut Utama" 
+                    placeholder="Contoh: Tokoku Cibaduyut" 
                     value={newStoreName}
                     onChange={e => setNewStoreName(e.target.value)}
-                    className="h-14 bg-slate-50 border-slate-200 rounded-2xl focus:ring-sky-500"
+                    className="h-12 bg-slate-50 border-slate-200 rounded-xl focus:ring-[#0f2b4a]"
                   />
                 </div>
-                <Button onClick={handleAddStore} disabled={isAddingStore || !newStoreName} className="h-14 w-full rounded-2xl bg-slate-900 hover:bg-slate-800 font-bold text-lg">
-                  {isAddingStore ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
-                  Konfirmasi & Aktifkan Toko
+                <Button onClick={handleAddStore} disabled={isAddingStore || !newStoreName} className="h-12 w-full rounded-xl bg-[#0f2b4a] hover:bg-[#1a3d5c] font-bold text-sm">
+                  {isAddingStore ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                  Aktifkan Cabang
                 </Button>
               </div>
             </DialogContent>
@@ -154,81 +148,82 @@ export default function KelolaTokoPage() {
         </div>
 
         {isLoading ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             {Array.from({ length: 3 }).map((_, i) => (
-               <Skeleton key={i} className="h-[350px] rounded-[40px] bg-white/50" />
+               <Skeleton key={i} className="h-[280px] rounded-2xl bg-slate-50" />
             ))}
           </div>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             {stores.map((store) => (
               <Card 
                 key={store.id} 
-                className="group relative h-[380px] rounded-[40px] border border-white/70 bg-white/90 p-10 overflow-hidden hover:border-sky-500/50 transition-all duration-700 flex flex-col justify-between shadow-panel hover:shadow-2xl cursor-pointer"
+                className="group relative rounded-2xl border border-slate-100 bg-white p-7 overflow-hidden hover:shadow-lg hover:shadow-blue-50 transition-all duration-500 flex flex-col justify-between cursor-pointer"
                 onClick={() => router.push(`/kelola/${store.slug}`)}
               >
-                <div className="absolute top-0 right-0 w-32 h-32 bg-sky-500/5 rounded-full blur-[40px] group-hover:bg-sky-500/10 transition-colors" />
+                <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50/50 rounded-full blur-[30px] group-hover:bg-blue-50 transition-colors pointer-events-none" />
                 
-                <div className="space-y-6">
+                <div className="space-y-5 relative z-10">
                   <div className="flex justify-between items-start">
-                    <div className="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center shadow-inner">
+                    <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center">
                        {store.logo_url ? (
-                         <img src={store.logo_url} alt="Logo" className="w-full h-full object-contain p-2" />
+                         <img src={store.logo_url} alt="Logo" className="w-full h-full object-contain p-2 rounded-xl" />
                        ) : (
-                         <Building2 className="w-7 h-7 text-slate-400" />
+                         <Building2 className="w-6 h-6 text-slate-300" />
                        )}
                     </div>
-                    <div className="text-[10px] font-bold text-sky-600 px-3 py-1 rounded-full bg-sky-50 border border-sky-100 uppercase tracking-widest">UNIT #{store.id.toString().padStart(4, '0')}</div>
+                    <div className="text-[10px] font-semibold text-blue-500 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-100">
+                      #{store.id.toString().padStart(4, '0')}
+                    </div>
                   </div>
                   
                   <div>
-                    <h3 className="text-2xl font-black text-slate-900 group-hover:text-sky-600 transition-colors truncate tracking-tighter">{store.name}</h3>
+                    <h3 className="text-lg font-black text-[#0f2b4a] group-hover:text-blue-600 transition-colors truncate tracking-tight">{store.name}</h3>
                     <div className="flex items-center gap-2 mt-2">
-                       <div className="flex-1 bg-slate-50 rounded-xl px-4 py-2 text-[10px] font-mono text-slate-500 truncate border border-slate-200 font-bold">
+                       <div className="flex-1 bg-slate-50 rounded-lg px-3 py-1.5 text-[10px] font-mono text-slate-400 truncate border border-slate-100">
                          /store/{store.slug}/login
                        </div>
                        <button 
-                         className="p-2 bg-slate-100 rounded-xl hover:bg-slate-200 transition-colors"
+                         className="p-1.5 bg-slate-50 rounded-lg border border-slate-100 hover:bg-blue-50 hover:border-blue-200 transition-colors"
                          onClick={(e: React.MouseEvent) => {
                            e.stopPropagation();
                            navigator.clipboard.writeText(`${window.location.origin}/store/${store.slug}/login`);
                            toast({ title: "Link login disalin!" });
                          }}
                        >
-                         <Copy className="w-3.5 h-3.5 text-slate-500" />
+                         <Copy className="w-3 h-3 text-slate-400" />
                        </button>
                     </div>
                   </div>
                 </div>
 
-                  <Button 
-                    className="h-12 bg-sky-500 hover:bg-sky-600 text-white rounded-2xl font-bold shadow-lg shadow-sky-500/20 group w-full"
-                    onClick={(e: React.MouseEvent) => {
-                      e.stopPropagation();
-                      router.push(`/store/${store.slug}/login` as any);
-                    }}
-                  >
-                    COCKPIT <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                  </Button>
+                <Button 
+                  className="h-10 bg-[#0f2b4a] hover:bg-[#1a3d5c] text-white rounded-xl font-semibold text-xs shadow-sm w-full mt-6 group/btn"
+                  onClick={(e: React.MouseEvent) => {
+                    e.stopPropagation();
+                    router.push(`/store/${store.slug}/login` as any);
+                  }}
+                >
+                  Buka Terminal <ArrowRight className="w-3.5 h-3.5 ml-1.5 group-hover/btn:translate-x-1 transition-transform" />
+                </Button>
               </Card>
             ))}
 
             {stores.length === 0 && (
-              <div className="col-span-full py-24 flex flex-col items-center justify-center text-center bg-white/50 backdrop-blur-sm rounded-[40px] border-2 border-dashed border-slate-200">
-                 <div className="w-20 h-20 bg-slate-100 rounded-3xl flex items-center justify-center mb-6">
-                   <StoreIcon className="w-10 h-10 text-slate-400" />
+              <div className="col-span-full py-20 flex flex-col items-center justify-center text-center bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
+                 <div className="w-16 h-16 bg-white rounded-2xl border border-slate-100 flex items-center justify-center mb-5 shadow-sm">
+                   <StoreIcon className="w-8 h-8 text-slate-300" />
                  </div>
-                 <h3 className="text-2xl font-black text-slate-900 tracking-tight">Unit Bisnis Kosong</h3>
-                 <p className="text-slate-500 max-w-sm mt-3 font-medium">Anda belum mendaftarkan cabang toko. Silakan perluas ekosistem Anda dengan mengeklik tombol di atas.</p>
+                 <h3 className="text-xl font-black text-[#0f2b4a] tracking-tight">Belum Ada Cabang</h3>
+                 <p className="text-slate-400 max-w-sm mt-2 text-sm">Klik "Tambah Cabang" untuk membuat unit bisnis pertama Anda.</p>
               </div>
             )}
           </div>
         )}
       </main>
 
-      {/* Footer Note */}
-      <footer className="py-12 text-center text-[10px] font-bold tracking-[0.3em] text-slate-400 uppercase">
-         Secure Session Management System • TokoKu Enterprise © 2026
+      <footer className="py-8 text-center text-[10px] font-semibold tracking-[0.15em] text-slate-300 uppercase">
+         © 2026 Tokoku Retail Solutions
       </footer>
     </div>
   );

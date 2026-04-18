@@ -185,32 +185,34 @@ export default function StoreDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[linear-gradient(180deg,#f3f6ef_0%,#eef2ff_100%)] flex items-center justify-center">
-        <Loader2 className="w-10 h-10 text-slate-900 animate-spin" />
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <Loader2 className="w-10 h-10 text-[#0f2b4a] animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.18),_transparent_32%),radial-gradient(circle_at_bottom_right,_rgba(245,158,11,0.16),_transparent_28%),linear-gradient(180deg,#f3f6ef_0%,#eef2ff_100%)] text-slate-900 p-6 md:px-12 md:py-16 font-sans">
-      <div className="max-w-5xl mx-auto space-y-10">
+    <div className="min-h-screen bg-white text-slate-900 p-6 md:px-12 md:py-16 font-sans relative">
+      <div className="absolute top-[-15%] right-[-5%] w-[50%] h-[50%] rounded-full bg-blue-50 blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-[-10%] left-[-5%] w-[40%] h-[40%] rounded-full bg-amber-50 blur-[100px] pointer-events-none" />
+      <div className="max-w-5xl mx-auto space-y-10 relative z-10">
         <div className="flex items-center justify-between">
           <Button 
             variant="ghost" 
-            className="text-slate-500 hover:text-slate-900 font-bold px-0"
+            className="text-slate-400 hover:text-[#0f2b4a] font-semibold px-0"
             onClick={() => router.push("/kelola")}
           >
-            <ArrowLeft className="w-4 h-4 mr-2" /> Kembali ke Manajemen Unit
+            <ArrowLeft className="w-4 h-4 mr-2" /> Kembali
           </Button>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-sky-600 bg-sky-50 px-3 py-1.5 rounded-full border border-sky-100">Store Configuration</span>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.15em] text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-100">Konfigurasi Toko</span>
           </div>
         </div>
 
         <div className="grid lg:grid-cols-[1fr_2.2fr] gap-10">
           {/* Logo Section */}
           <div className="space-y-6">
-            <Card className="bg-white/90 border-white/70 shadow-panel rounded-[40px] overflow-hidden">
+            <Card className="bg-white border-slate-100 shadow-sm rounded-2xl overflow-hidden">
               <CardHeader className="pb-4">
                 <CardTitle className="text-xl font-bold tracking-tight">Logo Identitas</CardTitle>
                 <CardDescription className="text-slate-500 font-medium">Representasi visual cabang Anda.</CardDescription>
@@ -252,20 +254,20 @@ export default function StoreDetailPage() {
               </CardContent>
             </Card>
 
-            <Card className="bg-slate-900 text-white rounded-[40px] p-8 space-y-4 shadow-2xl">
-               <p className="text-[10px] font-bold tracking-[0.3em] uppercase opacity-50">Sensus Data</p>
+            <Card className="bg-[#0f2b4a] text-white rounded-2xl p-7 space-y-4 shadow-lg">
+               <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-sky-300/40">Info Toko</p>
                <div className="space-y-1">
-                 <h4 className="text-3xl font-black text-sky-400 leading-none">#{store?.id.toString().padStart(4, '0')}</h4>
-                 <p className="text-sm font-medium opacity-60">System Identification Key</p>
+                 <h4 className="text-2xl font-black text-white leading-none">#{store?.id.toString().padStart(4, '0')}</h4>
+                 <p className="text-xs font-medium text-sky-200/40">System ID</p>
                </div>
-               <div className="pt-4 space-y-2">
-                  <div className="flex justify-between text-xs font-bold font-mono">
-                    <span className="opacity-40 uppercase">Slug Path</span>
-                    <span className="text-sky-300">{store?.slug}</span>
+               <div className="pt-3 space-y-2 border-t border-white/10">
+                  <div className="flex justify-between text-xs font-medium">
+                    <span className="text-sky-200/40">Slug</span>
+                    <span className="text-amber-400 font-semibold">{store?.slug}</span>
                   </div>
-                  <div className="flex justify-between text-xs font-bold font-mono">
-                    <span className="opacity-40 uppercase">Registration</span>
-                    <span>{new Date(store?.created_at).toLocaleDateString()}</span>
+                  <div className="flex justify-between text-xs font-medium">
+                    <span className="text-sky-200/40">Terdaftar</span>
+                    <span className="text-white/70">{new Date(store?.created_at).toLocaleDateString()}</span>
                   </div>
                </div>
             </Card>
@@ -273,23 +275,23 @@ export default function StoreDetailPage() {
 
           {/* Details Form Section */}
           <div className="space-y-6">
-            <Card className="bg-white/95 border-white/70 shadow-panel rounded-[40px] overflow-hidden">
-              <CardHeader className="p-10 pb-4">
-                <CardTitle className="text-4xl font-black tracking-tighter text-slate-900">Profil Operasional</CardTitle>
-                <CardDescription className="text-slate-500 text-lg font-medium">Informasi resmi cabang yang akan muncul di struk dan manifest.</CardDescription>
+            <Card className="bg-white border-slate-100 shadow-sm rounded-2xl overflow-hidden">
+              <CardHeader className="p-8 pb-4">
+                <CardTitle className="text-2xl font-black tracking-tight text-[#0f2b4a]">Profil Operasional</CardTitle>
+                <CardDescription className="text-slate-500 text-sm">Informasi cabang yang akan muncul di struk dan dokumen.</CardDescription>
               </CardHeader>
-              <CardContent className="p-10">
+              <CardContent className="p-8">
                 <form onSubmit={handleUpdateProfile} className="space-y-8">
                   <div className="grid gap-8">
-                    <div className="space-y-3">
-                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2">
-                        <Building2 className="w-4 h-4" /> Nama Resmi Unit
+                    <div className="space-y-2">
+                      <label className="text-xs font-semibold text-slate-500 flex items-center gap-2 ml-1">
+                        <Building2 className="w-3.5 h-3.5" /> Nama Toko
                       </label>
                       <Input 
                         value={formData.name}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData({...formData, name: e.target.value})}
-                        className="h-14 bg-slate-50 border-slate-200 rounded-2xl focus:ring-slate-900 text-slate-900 font-bold text-lg px-6" 
-                        placeholder="Nama Unit Bisnis"
+                        className="h-12 bg-slate-50 border-slate-200 rounded-xl focus:ring-[#0f2b4a] text-slate-900 font-medium px-4" 
+                        placeholder="Nama Toko"
                         required
                       />
                     </div>
@@ -334,11 +336,11 @@ export default function StoreDetailPage() {
 
                   <Button 
                     type="submit" 
-                    className="w-full h-16 bg-slate-900 hover:bg-slate-800 text-white font-black text-lg rounded-3xl shadow-2xl shadow-slate-900/10 transition-all active:scale-[0.98]"
+                    className="w-full h-12 bg-[#0f2b4a] hover:bg-[#1a3d5c] text-white font-bold text-sm rounded-xl shadow-md shadow-[#0f2b4a]/10 transition-all active:scale-[0.98]"
                     disabled={saving}
                   >
-                    {saving ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : <Save className="w-5 h-5 mr-3" />}
-                    SIMPAN KONFIGURASI PROFIL
+                    {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
+                    Simpan Perubahan
                   </Button>
                 </form>
               </CardContent>
@@ -347,26 +349,26 @@ export default function StoreDetailPage() {
         </div>
 
         {/* Staff Section */}
-        <Card className="bg-white/95 border-white/70 shadow-panel rounded-[40px] overflow-hidden">
-          <CardHeader className="p-10 pb-6 flex flex-row items-center justify-between gap-4">
+        <Card className="bg-white border-slate-100 shadow-sm rounded-2xl overflow-hidden">
+          <CardHeader className="p-8 pb-5 flex flex-row items-center justify-between gap-4">
             <div>
-              <CardTitle className="text-3xl font-black tracking-tighter text-slate-900 flex items-center gap-3">
-                <Users className="w-8 h-8 text-sky-500" /> Manajemen Personil
+              <CardTitle className="text-xl font-black tracking-tight text-[#0f2b4a] flex items-center gap-2">
+                <Users className="w-5 h-5 text-blue-500" /> Manajemen Staf
               </CardTitle>
-              <CardDescription className="text-slate-500 font-medium">Otoritas akses kasir untuk cabang ini.</CardDescription>
+              <CardDescription className="text-slate-500 text-sm">Kelola akses kasir untuk cabang ini.</CardDescription>
             </div>
             
             <Dialog open={isStaffDialogOpen} onOpenChange={setIsStaffDialogOpen}>
               <DialogTrigger asChild>
-                <Button className="h-14 px-8 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl shadow-xl transition-all">
-                  <UserPlus className="w-5 h-5 mr-3" /> DAFTARKAN KASIR
+                <Button className="h-10 px-5 bg-[#0f2b4a] hover:bg-[#1a3d5c] text-white font-bold text-xs rounded-xl shadow-sm transition-all">
+                  <UserPlus className="w-4 h-4 mr-2" /> Tambah Kasir
                 </Button>
               </DialogTrigger>
-              <DialogContent className="bg-white/95 backdrop-blur-3xl border-white/70 rounded-[40px] p-0 overflow-hidden shadow-2xl max-w-md">
-                <div className="bg-slate-900 p-8 text-white">
+              <DialogContent className="bg-white border-slate-200 rounded-2xl p-0 overflow-hidden shadow-xl max-w-md">
+                <div className="bg-[#0f2b4a] p-7 text-white">
                   <DialogHeader>
-                    <DialogTitle className="text-2xl font-black tracking-tight">Otoritas Staff</DialogTitle>
-                    <DialogDescription className="text-slate-400 font-medium tracking-wide">Berikan akses masuk ke sistem POS untuk personil toko Anda.</DialogDescription>
+                    <DialogTitle className="text-xl font-black tracking-tight">Tambah Staf Baru</DialogTitle>
+                    <DialogDescription className="text-sky-200/50">Berikan akses POS untuk personil toko.</DialogDescription>
                   </DialogHeader>
                 </div>
                 <form onSubmit={handleAddStaff} className="p-8 space-y-6">
@@ -391,16 +393,16 @@ export default function StoreDetailPage() {
                       />
                     </div>
                   </div>
-                  <Button type="submit" disabled={isAddingCashier} className="w-full h-14 bg-sky-600 hover:bg-sky-500 rounded-2xl font-black text-lg shadow-xl shadow-sky-600/20">
-                    {isAddingCashier ? <Loader2 className="w-5 h-5 animate-spin" /> : <ShieldCheck className="w-5 h-5 mr-3" />}
-                    KONFIRMASI AKSES
+                  <Button type="submit" disabled={isAddingCashier} className="w-full h-12 bg-[#0f2b4a] hover:bg-[#1a3d5c] rounded-xl font-bold text-sm shadow-md">
+                    {isAddingCashier ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4 mr-2" />}
+                    Konfirmasi
                   </Button>
                 </form>
               </DialogContent>
             </Dialog>
           </CardHeader>
-          <CardContent className="px-10 pb-10">
-            <div className="rounded-3xl border border-slate-100 overflow-hidden bg-slate-50/50">
+          <CardContent className="px-8 pb-8">
+            <div className="rounded-xl border border-slate-100 overflow-hidden">
               <Table>
                 <TableHeader className="bg-slate-50">
                   <TableRow className="border-slate-100 hover:bg-transparent">

@@ -109,12 +109,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex flex-col h-full">
             {/* Brand */}
             <div className="flex items-center gap-2 px-1 mb-5">
-              <div className="w-7 h-7 rounded-md bg-white/10 flex items-center justify-center overflow-hidden shrink-0">
-                {currentUser.logoUrl ? (
-                  <img src={currentUser.logoUrl} alt="Logo" className="w-full h-full object-contain" />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center font-black text-[10px] italic">T</div>
-                )}
+              <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center overflow-hidden shrink-0 border border-white/10">
+                <img src="/logo.png" alt="Tokoku Logo" className="w-full h-full object-cover scale-110" />
               </div>
               <div className="min-w-0">
                 <p className="text-[7px] uppercase font-bold tracking-[0.15em] text-sky-400 leading-none mb-0.5">POS</p>

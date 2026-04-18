@@ -19,9 +19,9 @@ export const roleOptions: RoleOption[] = [
 ];
 
 export const mockUsers: Record<string, UserProfile> = {
-  cashier: { id: "U-201", name: "Rani Salsabila", role: "cashier", branch: "Toko Melati - Bandung Dago" },
-  manager: { id: "U-044", name: "Dimas Pratama", role: "manager", branch: "Toko Melati - Bandung Dago" },
-  admin: { id: "U-001", name: "Nadia Aulia", role: "admin", branch: "HQ Pusat" }
+  cashier: { id: "U-201", name: "Rani Salsabila", role: "cashier", branch: "Toko Melati - Bandung Dago", logoUrl: "/logo.png" },
+  manager: { id: "U-044", name: "Dimas Pratama", role: "manager", branch: "Toko Melati - Bandung Dago", logoUrl: "/logo.png" },
+  admin: { id: "U-001", name: "Nadia Aulia", role: "admin", branch: "HQ Pusat", logoUrl: "/logo.png" }
 };
 
 export const mockAccounts: MockUserAccount[] = [
