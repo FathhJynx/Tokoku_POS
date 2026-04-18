@@ -51,7 +51,7 @@ const TableFooter = React.forwardRef<
 ))
 TableFooter.displayName = "TableFooter"
 
-const TableTableRow = React.forwardRef<
+const TableRow = React.forwardRef<
   HTMLTableRowElement,
   React.HTMLAttributes<HTMLTableRowElement>
 >(({ className, ...props }, ref) => (
@@ -64,7 +64,7 @@ const TableTableRow = React.forwardRef<
     {...props}
   />
 ))
-TableTableRow.displayName = "TableTableRow"
+TableRow.displayName = "TableRow"
 
 const TableHead = React.forwardRef<
   HTMLTableCellElement,
@@ -111,7 +111,7 @@ export {
   TableBody,
   TableFooter,
   TableHead,
-  TableTableRow,
+  TableRow,
   TableCell,
   TableCaption,
 }

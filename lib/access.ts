@@ -2,9 +2,9 @@ import type { Route } from "next";
 import { type UserRole } from "@/lib/types";
 
 export const roleRouteAccess: Record<UserRole, Route[]> = {
-  cashier: ["/kasir", "/inventaris"],
-  manager: ["/manager", "/inventaris", "/purchase-orders", "/suppliers", "/kasir", "/produk"],
-  admin: ["/audit", "/pengaturan", "/suppliers", "/kasir", "/produk", "/purchase-orders"]
+  cashier: ["/kasir", "/inventaris", "/stock-opname"],
+  manager: ["/manager", "/inventaris", "/purchase-orders", "/suppliers", "/produk", "/stock-opname", "/audit"],
+  admin: ["/audit", "/pengaturan", "/suppliers", "/produk", "/purchase-orders"]
 };
 
 export const defaultRouteByRole: Record<UserRole, Route> = {

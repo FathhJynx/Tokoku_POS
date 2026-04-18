@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import { PurchaseOrderService } from '@/services/purchase-order.service';
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const pos = await PurchaseOrderService.getAll();
+    const { searchParams } = new URL(req.url);
+    const storeIdStr = searchParams.get('storeId');
+    if (!storeIdStr) return NextResponse.json({ error: 'storeId required' }, { status: 400 });
+
+    const pos = await PurchaseOrderService.getAll(parseInt(storeIdStr));
     return NextResponse.json(pos);
   } catch (error: any) {
     console.error('[PO_GET_ERROR]', error);

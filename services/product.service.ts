@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { AuditLogService } from './audit-log.service';
 
 export class ProductService {
   static async getAll(storeId?: number) {
@@ -29,7 +30,7 @@ export class ProductService {
   }
 
   static async create(data: any) {
-    return prisma.product.create({
+    const product = await prisma.product.create({
       data: {
         store_id: data.store_id,
         category_id: data.category_id,
@@ -41,10 +42,27 @@ export class ProductService {
         min_stock_threshold: data.min_stock_threshold || 0,
       },
     });
+
+    if (data.user_id) {
+      await AuditLogService.log(
+        data.user_id,
+        product.store_id,
+        'Tambah Produk',
+        'Product',
+        null,
+        { id: product.id, name: data.name, sku: data.sku, purchase_price: data.purchase_price, selling_price: data.selling_price }
+      );
+    }
+
+    return product;
   }
 
   static async update(id: number, data: any) {
-    return prisma.product.update({
+    // Capture old values for audit
+    const oldProduct = await prisma.product.findUnique({ where: { id }, select: { store_id: true, name: true, sku: true, purchase_price: true, selling_price: true, current_stock: true } });
+    if (!oldProduct) throw new Error("Product not found");
+
+    const product = await prisma.product.update({
       where: { id },
       data: {
         category_id: data.category_id,
@@ -56,11 +74,42 @@ export class ProductService {
         min_stock_threshold: data.min_stock_threshold,
       },
     });
+
+    if (data.user_id) {
+      await AuditLogService.log(
+        data.user_id,
+        oldProduct.store_id,
+        'Update Produk',
+        'Product',
+        oldProduct,
+        { name: data.name, sku: data.sku, purchase_price: data.purchase_price, selling_price: data.selling_price, current_stock: data.current_stock }
+      );
+    }
+
+    return product;
   }
 
-  static async delete(id: number) {
-    return prisma.product.delete({
+  static async delete(id: number, userId?: string) {
+    // Capture old values for audit
+    const oldProduct = await prisma.product.findUnique({ where: { id }, select: { store_id: true, name: true, sku: true } });
+    if (!oldProduct) throw new Error("Product not found");
+
+    const result = await prisma.product.delete({
       where: { id },
     });
+
+    if (userId) {
+      await AuditLogService.log(
+        userId,
+        oldProduct.store_id,
+        'Hapus Produk',
+        'Product',
+        oldProduct,
+        null
+      );
+    }
+
+    return result;
   }
 }
+

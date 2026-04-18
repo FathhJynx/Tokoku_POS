@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { AuditLogService } from './audit-log.service';
 
 export class ShiftService {
   static async getAll() {
@@ -20,7 +21,7 @@ export class ShiftService {
 
   static async openShift(data: any) {
     if (!data.store_id) throw new Error("Store ID is required to open shift");
-    return prisma.shift.create({
+    const shift = await prisma.shift.create({
       data: {
         store_id: data.store_id,
         user_id: data.user_id,
@@ -28,10 +29,21 @@ export class ShiftService {
         status: 'open',
       },
     });
+
+    await AuditLogService.log(
+      data.user_id,
+      data.store_id,
+      'Buka Shift',
+      'Shift',
+      null,
+      { shift_id: shift.id, opening_balance: data.opening_balance }
+    );
+
+    return shift;
   }
 
   static async closeShift(id: number, data: any) {
-    return prisma.shift.update({
+    const shift = await prisma.shift.update({
       where: { id },
       data: {
         actual_closing_balance: data.actual_closing_balance,
@@ -39,5 +51,16 @@ export class ShiftService {
         status: 'closed',
       },
     });
+
+    await AuditLogService.log(
+      shift.user_id,
+      shift.store_id,
+      'Tutup Shift',
+      'Shift',
+      { actual_closing_balance: null, status: 'open' },
+      { actual_closing_balance: shift.actual_closing_balance, status: 'closed' }
+    );
+
+    return shift;
   }
 }

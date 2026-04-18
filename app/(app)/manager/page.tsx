@@ -13,21 +13,33 @@ import {
   YAxis, 
   CartesianGrid, 
   Tooltip, 
-  ResponsiveContainer 
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  Legend
 } from 'recharts';
 import { useAppState } from "@/components/providers/app-provider";
 import { Skeleton } from "@/components/ui/skeleton";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
+import { TrendingUp, TrendingDown, DollarSign, ArrowUpRight, ArrowDownRight, Wallet } from "lucide-react";
 
 export default function ManagerPage() {
   const { currentUser, isReady } = useAppState();
   const [stats, setStats] = React.useState<any>(null);
   const [loading, setLoading] = React.useState(true);
+  const [period, setPeriod] = React.useState<'day' | 'month' | 'year'>('month');
   const [lastUpdated, setLastUpdated] = React.useState<string>("Baru saja");
 
   const fetchStats = async () => {
     if (!currentUser?.storeId) return;
     try {
-      const res = await fetch(`/api/dashboard/stats?storeId=${currentUser.storeId}`);
+      const res = await fetch(`/api/dashboard/stats?storeId=${currentUser.storeId}&period=${period}`);
       if (res.ok) {
         const data = await res.json();
         setStats(data);
@@ -47,26 +59,21 @@ export default function ManagerPage() {
       const interval = setInterval(fetchStats, 30000);
       return () => clearInterval(interval);
     }
-  }, [isReady, currentUser?.storeId]);
+  }, [isReady, currentUser?.storeId, period]);
 
   if (loading) {
-    // ... (Keep existing loading skeleton)
     return (
       <div className="space-y-6 animate-in fade-in duration-500">
-        <div className="grid gap-4 xl:grid-cols-3">
+        <div className="grid gap-4 xl:grid-cols-4">
+          <Skeleton className="h-32 rounded-3xl" />
           <Skeleton className="h-32 rounded-3xl" />
           <Skeleton className="h-32 rounded-3xl" />
           <Skeleton className="h-32 rounded-3xl" />
         </div>
-        <Card className="border-white/70 bg-white/90">
-          <CardHeader>
-            <Skeleton className="h-6 w-48 mb-2" />
-            <Skeleton className="h-4 w-64" />
-          </CardHeader>
-          <CardContent className="h-[350px] pt-4">
-            <Skeleton className="h-full w-full rounded-2xl" />
-          </CardContent>
-        </Card>
+        <div className="grid gap-4 md:grid-cols-2">
+           <Skeleton className="h-[400px] rounded-3xl" />
+           <Skeleton className="h-[400px] rounded-3xl" />
+        </div>
         <div className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
           <Skeleton className="h-[400px] rounded-[32px]" />
           <Skeleton className="h-[400px] rounded-[32px]" />
@@ -83,10 +90,16 @@ export default function ManagerPage() {
       tone: "positive" as const 
     },
     { 
-      label: "Transaksi Shift Aktif", 
-      value: (stats?.activeTransactionsCount || 0).toString(), 
-      delta: `Terakhir sinkron: ${lastUpdated}`, 
-      tone: "neutral" as const 
+      label: "Pemasukan Total", 
+      value: `Rp${(stats?.totalIncome || 0).toLocaleString("id-ID")}`, 
+      delta: "Seluruh penjualan tercatat", 
+      tone: "positive" as const 
+    },
+    { 
+      label: "Pengeluaran Total", 
+      value: `Rp${(stats?.totalExpense || 0).toLocaleString("id-ID")}`, 
+      delta: "Restock, PO, & Kas Keluar", 
+      tone: "warning" as const 
     },
     { 
       label: "Item Kritis", 
@@ -98,67 +111,126 @@ export default function ManagerPage() {
 
   return (
     <div className="space-y-4">
-      <section className="grid gap-4 xl:grid-cols-3">
+      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {metrics.map((metric) => (
           <MetricCard key={metric.label} metric={metric} />
         ))}
       </section>
 
-      {/* Chart Section */}
-      <Card className="border-white/70 bg-white/90">
-        <CardHeader>
-          <CardTitle>Trend Penjualan (7 Hari Terakhir)</CardTitle>
-          <CardDescription>Visualisasi pertumbuhan pendapatan harian yang sinkron dengan database.</CardDescription>
-        </CardHeader>
-        <CardContent className="h-[350px] w-full pt-4">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={stats?.salesHistory} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-              <defs>
-                <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.3}/>
-                  <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-              <XAxis 
-                dataKey="date" 
-                axisLine={false} 
-                tickLine={false} 
-                tick={{fill: '#64748B', fontSize: 12}}
-                dy={10} 
-              />
-              <YAxis 
-                axisLine={false} 
-                tickLine={false} 
-                tick={{fill: '#64748B', fontSize: 12}}
-                tickFormatter={(value) => `Rp${(value / 1000).toLocaleString()}k`}
-              />
-              <Tooltip 
-                contentStyle={{ 
-                  borderRadius: '16px', 
-                  border: '1px solid #E2E8F0', 
-                  boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)',
-                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                  backdropFilter: 'blur(4px)'
-                }}
-                formatter={(value: any) => [`Rp${value.toLocaleString("id-ID")}`, "Penjualan"]}
-              />
-              <Area 
-                type="monotone" 
-                dataKey="amount" 
-                stroke="#0ea5e9" 
-                strokeWidth={4} 
-                fillOpacity={1} 
-                fill="url(#colorAmount)" 
-                animationDuration={1500}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </CardContent>
-      </Card>
+      <div className="grid gap-4 xl:grid-cols-2">
+        {/* Tracker Section (Summary Card) */}
+        <Card className="border-white/70 bg-gradient-to-br from-white to-slate-50/50 shadow-sm rounded-[32px] overflow-hidden">
+          <CardHeader className="flex flex-row items-center justify-between pb-2 bg-slate-900 text-white p-6">
+            <div className="space-y-1">
+              <CardTitle className="text-xl">Financial Tracker</CardTitle>
+              <CardDescription className="text-slate-400">Ringkasan arus kas masuk dan keluar dari operasional.</CardDescription>
+            </div>
+            <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center">
+               <Wallet className="w-6 h-6 text-sky-400" />
+            </div>
+          </CardHeader>
+          <CardContent className="p-8 space-y-8">
+             <div className="grid grid-cols-2 gap-8">
+                <div className="space-y-2">
+                   <div className="flex items-center gap-2 text-emerald-600 font-black text-xs uppercase tracking-widest">
+                      <ArrowUpRight className="w-4 h-4" /> Pemasukan
+                   </div>
+                   <p className="text-3xl font-black text-slate-900">Rp{(stats?.totalIncome || 0).toLocaleString("id-ID")}</p>
+                   <p className="text-[10px] font-bold text-slate-400">SUMBER: TRANSAKSI KASIR</p>
+                </div>
+                <div className="space-y-2 text-right">
+                   <div className="flex items-center justify-end gap-2 text-red-500 font-black text-xs uppercase tracking-widest">
+                      <ArrowDownRight className="w-4 h-4" /> Pengeluaran
+                   </div>
+                   <p className="text-3xl font-black text-slate-900">Rp{(stats?.totalExpense || 0).toLocaleString("id-ID")}</p>
+                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">SUMBER: RESTOCK, PO, OPERASIONAL</p>
+                </div>
+             </div>
+
+             <div className="pt-6 border-t border-slate-100">
+                <div className="flex items-center justify-between mb-4">
+                  <p className="text-sm font-bold text-slate-500 uppercase tracking-widest">Net Profit Arus Kas</p>
+                  <p className={`text-xl font-black ${stats?.totalIncome - stats?.totalExpense >= 0 ? "text-sky-600" : "text-red-600"}`}>
+                    Rp{(stats?.totalIncome - stats?.totalExpense).toLocaleString("id-ID")}
+                  </p>
+                </div>
+                <Progress 
+                  value={stats?.totalIncome > 0 ? (stats?.totalIncome / (stats?.totalIncome + stats?.totalExpense)) * 100 : 0} 
+                  className="h-3 rounded-full bg-slate-100"
+                />
+             </div>
+          </CardContent>
+        </Card>
+
+        {/* Chart Section (Bar Chart) */}
+        <Card className="border-white/70 bg-white/90 shadow-sm rounded-[32px]">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 p-8">
+            <div className="space-y-1">
+              <CardTitle className="text-xl">Statistik Pemasukan vs Pengeluaran</CardTitle>
+              <CardDescription>Perbandingan efisiensi operasional berdasarkan periode.</CardDescription>
+            </div>
+            <Select value={period} onValueChange={(v: any) => setPeriod(v)}>
+              <SelectTrigger className="w-[120px] rounded-xl bg-slate-50 border-slate-200 font-bold">
+                <SelectValue placeholder="Periode" />
+              </SelectTrigger>
+              <SelectContent className="rounded-xl border-slate-100 shadow-xl">
+                 <SelectItem value="day" className="font-bold">Hari</SelectItem>
+                 <SelectItem value="month" className="font-bold">Bulan</SelectItem>
+                 <SelectItem value="year" className="font-bold">Tahun</SelectItem>
+              </SelectContent>
+            </Select>
+          </CardHeader>
+          <CardContent className="h-[350px] w-full px-8 pb-8">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={stats?.chartData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                <XAxis 
+                  dataKey="label" 
+                  axisLine={false} 
+                  tickLine={false} 
+                  tick={{fill: '#64748B', fontSize: 11, fontWeight: 'bold'}}
+                  dy={10} 
+                />
+                <YAxis 
+                  axisLine={false} 
+                  tickLine={false} 
+                  tick={{fill: '#64748B', fontSize: 11, fontWeight: 'bold'}}
+                  tickFormatter={(value) => `Rp${(value / 1000).toLocaleString()}k`}
+                />
+                <Tooltip 
+                  cursor={{fill: 'rgba(226, 232, 240, 0.4)'}}
+                  contentStyle={{ 
+                    borderRadius: '20px', 
+                    border: '1px solid #E2E8F0', 
+                    boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)',
+                    backgroundColor: 'rgba(255, 255, 255, 0.98)',
+                    padding: '12px'
+                  }}
+                  itemStyle={{ fontWeight: 'black', fontSize: '13px' }}
+                />
+                <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px', fontWeight: 'bold' }} />
+                <Bar 
+                  dataKey="income" 
+                  name="Pemasukan" 
+                  fill="#0ea5e9" 
+                  radius={[6, 6, 0, 0]} 
+                  barSize={period === 'year' ? 40 : undefined}
+                />
+                <Bar 
+                  dataKey="expense" 
+                  name="Pengeluaran" 
+                  fill="#f43f5e" 
+                  radius={[6, 6, 0, 0]} 
+                  barSize={period === 'year' ? 40 : undefined}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      </div>
 
       <section className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
-        <Card className="border-white/70 bg-white/90">
+        <Card className="border-white/70 bg-white/90 rounded-[32px]">
           <CardHeader>
             <CardTitle>Low-stock pulse board</CardTitle>
             <CardDescription>Daftar produk dengan stok terendah yang sinkron secara real-time.</CardDescription>
@@ -166,9 +238,6 @@ export default function ManagerPage() {
           <CardContent className="space-y-4">
             {stats?.pulseBoardProducts && stats.pulseBoardProducts.length > 0 ? (
               stats.pulseBoardProducts.map((item: any) => {
-                // Logika Bar Fungsional:
-                // Kita anggap "Full Safe" adalah 2x batas minimum.
-                // Jika stok = minimum, bar menunjukkan 50% (kuning).
                 const safeZone = item.minimumStock * 2;
                 const percentage = item.minimumStock > 0 
                   ? Math.min((item.currentStock / safeZone) * 100, 100) 
@@ -207,7 +276,7 @@ export default function ManagerPage() {
             )}
           </CardContent>
         </Card>
-        <Card className="border-white/70 bg-slate-950 text-white">
+        <Card className="border-white/70 bg-slate-950 text-white rounded-[32px]">
           <CardHeader>
             <CardTitle>Operational notes</CardTitle>
             <CardDescription className="text-slate-400">Ringkasan kesehatan operasional toko berdasarkan data sistem.</CardDescription>

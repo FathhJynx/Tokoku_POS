@@ -26,7 +26,9 @@ export async function PUT(req: Request, props: { params: Promise<{ id: string }>
 export async function DELETE(req: Request, props: { params: Promise<{ id: string }> }) {
   try {
     const params = await props.params;
-    await ProductService.delete(parseInt(params.id));
+    const { searchParams } = new URL(req.url);
+    const userId = searchParams.get('user_id') || undefined;
+    await ProductService.delete(parseInt(params.id), userId);
     return NextResponse.json({ success: true });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to delete product' }, { status: 500 });

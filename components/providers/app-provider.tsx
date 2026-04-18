@@ -15,6 +15,7 @@ interface AppContextValue {
   toggleOffline: () => void;
   login: (username: string, password: string) => Promise<boolean>;
   logout: () => void;
+  updateCurrentUser: (updates: Partial<UserProfile>) => void;
 }
 
 const AppContext = React.createContext<AppContextValue | null>(null);
@@ -30,7 +31,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 function AppProviderContent({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [currentUser, setCurrentUser] = React.useState<UserProfile | null>(null);
+  const [posUser, setPosUser] = React.useState<UserProfile | null>(null);
+  const [adminUser, setAdminUser] = React.useState<UserProfile | null>(null);
   const [isReady, setIsReady] = React.useState(false);
   const [offline, setOffline] = React.useState(false);
   const { toast } = useToast();
@@ -39,31 +41,80 @@ function AppProviderContent({ children }: { children: React.ReactNode }) {
                     pathname?.startsWith('/store') || 
                     pathname?.startsWith('/manager') ||
                     pathname?.startsWith('/produk') ||
-                    pathname?.startsWith('/inventaris') ||
+                    pathname?.startsWith('/purchase-orders') ||
                     pathname?.startsWith('/suppliers') ||
-                    pathname?.startsWith('/audit');
+                    pathname?.startsWith('/audit') ||
+                    pathname?.startsWith('/pengaturan') ||
+                    pathname?.startsWith('/stock-opname') ||
+                    pathname?.startsWith('/inventaris');
                     
   const SESSION_STORAGE_KEY = isPosArea ? "tokoku-pos-session" : "tokoku-admin-session";
 
-  // Using a separate effect for mounting vs key changes to avoid races
+  // Initialize memory from localStorage for BOTH keys on mount
   React.useEffect(() => {
-    setIsReady(false);
-    const rawSession = window.localStorage.getItem(SESSION_STORAGE_KEY);
+    const rawPos = window.localStorage.getItem("tokoku-pos-session");
+    const rawAdmin = window.localStorage.getItem("tokoku-admin-session");
 
-    if (rawSession) {
-      try {
-        const parsed = JSON.parse(rawSession) as UserProfile;
-        setCurrentUser(parsed);
-      } catch {
-        window.localStorage.removeItem(SESSION_STORAGE_KEY);
-        setCurrentUser(null);
-      }
-    } else {
-      setCurrentUser(null);
+    if (rawPos) {
+      try { setPosUser(JSON.parse(rawPos)); } catch { window.localStorage.removeItem("tokoku-pos-session"); }
     }
-
+    if (rawAdmin) {
+      try { setAdminUser(JSON.parse(rawAdmin)); } catch { window.localStorage.removeItem("tokoku-admin-session"); }
+    }
+    
     setIsReady(true);
-  }, [SESSION_STORAGE_KEY]);
+  }, []);
+
+  const currentUser = isPosArea ? posUser : adminUser;
+
+  const updateCurrentUser = React.useCallback((updates: Partial<UserProfile>) => {
+    // Sync logically for both sessions if applicable
+    const syncUpdates = (prev: UserProfile | null) => {
+      if (!prev) return null;
+      // If storeId matches, sync the updates (e.g. logo, branch name)
+      if (updates.storeId && prev.storeId === updates.storeId) {
+        return { ...prev, ...updates };
+      }
+      // If id matches (same user), sync user info
+      if (prev.id === currentUser?.id) {
+         return { ...prev, ...updates };
+      }
+      return prev;
+    };
+
+    setPosUser(prev => {
+      const next = syncUpdates(prev);
+      if (next) window.localStorage.setItem("tokoku-pos-session", JSON.stringify(next));
+      return next;
+    });
+
+    setAdminUser(prev => {
+      const next = syncUpdates(prev);
+      if (next) window.localStorage.setItem("tokoku-admin-session", JSON.stringify(next));
+      return next;
+    });
+
+  }, [currentUser?.id]);
+
+  // AUTO-SYNC: Fetch latest store data if logo is missing but storeId exists
+  React.useEffect(() => {
+    if (isReady && currentUser?.storeId && !currentUser.logoUrl) {
+      const fetchStoreInfo = async () => {
+        try {
+          const res = await fetch(`/api/stores/${currentUser.storeId}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.logo_url) {
+              updateCurrentUser({ logoUrl: data.logo_url, branch: data.name });
+            }
+          }
+        } catch (e) {
+          console.error("Session sync failed:", e);
+        }
+      };
+      fetchStoreInfo();
+    }
+  }, [isReady, currentUser?.storeId, currentUser?.logoUrl, updateCurrentUser]);
 
   const toggleOffline = React.useCallback(() => {
     const next = !offline;
@@ -104,7 +155,12 @@ function AppProviderContent({ children }: { children: React.ReactNode }) {
           logoUrl: data.store ? data.store.logo_url : undefined
         } as UserProfile;
 
-        setCurrentUser(userProfile);
+        if (isPosArea) {
+           setPosUser(userProfile);
+        } else {
+           setAdminUser(userProfile);
+        }
+
         window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(userProfile));
         toast({
           title: "Login berhasil",
@@ -124,11 +180,15 @@ function AppProviderContent({ children }: { children: React.ReactNode }) {
          return false;
       }
     },
-    [router, toast, SESSION_STORAGE_KEY]
+    [router, toast, SESSION_STORAGE_KEY, isPosArea]
   );
 
   const logout = React.useCallback(() => {
-    setCurrentUser(null);
+    if (isPosArea) {
+      setPosUser(null);
+    } else {
+      setAdminUser(null);
+    }
     setOffline(false);
     window.localStorage.removeItem(SESSION_STORAGE_KEY);
     router.push("/");
@@ -136,7 +196,7 @@ function AppProviderContent({ children }: { children: React.ReactNode }) {
       title: "Sesi berakhir",
       description: "Anda telah keluar dari aplikasi."
     });
-  }, [router, toast, SESSION_STORAGE_KEY]);
+  }, [router, toast, SESSION_STORAGE_KEY, isPosArea]);
 
   return (
     <AppContext.Provider
@@ -147,7 +207,8 @@ function AppProviderContent({ children }: { children: React.ReactNode }) {
         offline,
         toggleOffline,
         login,
-        logout
+        logout,
+        updateCurrentUser
       }}
     >
       {children}

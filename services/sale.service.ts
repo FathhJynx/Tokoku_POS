@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { AuditLogService } from './audit-log.service';
 
 export class SaleService {
   static async getAll() {
@@ -83,7 +84,24 @@ export class SaleService {
         });
       }
 
+      // Audit Log: Record the sale
+      await AuditLogService.log(
+        data.user_id,
+        effectiveStoreId,
+        'Transaksi Penjualan',
+        'Sale',
+        null,
+        {
+          sale_id: sale.id,
+          total: data.total_amount,
+          payment: data.payment_method,
+          items_count: data.items.length,
+          items: data.items.map((i: any) => ({ product_id: i.product_id, qty: i.quantity, price: i.unit_price }))
+        }
+      );
+
       return sale;
     });
   }
 }
+

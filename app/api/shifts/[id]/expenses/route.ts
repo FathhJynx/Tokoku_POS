@@ -13,10 +13,11 @@ export async function POST(
       return NextResponse.json({ error: 'Amount and description required' }, { status: 400 });
     }
 
-    const expense = await prisma.shiftExpense.create({
+    const expense = await prisma.shiftCashLog.create({
       data: {
         shift_id: parseInt(id),
         amount: parseFloat(amount),
+        type: 'out',
         description: description,
       },
     });

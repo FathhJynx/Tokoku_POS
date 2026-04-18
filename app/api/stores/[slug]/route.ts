@@ -34,8 +34,12 @@ export async function GET(
 ) {
   try {
     const { slug } = await params;
+    
+    // Check if slug is numeric (ID)
+    const isId = /^\d+$/.test(slug);
+    
     const store = await prisma.store.findUnique({
-      where: { slug: slug },
+      where: isId ? { id: parseInt(slug) } : { slug: slug },
     });
 
     if (!store) {

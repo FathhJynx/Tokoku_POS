@@ -49,12 +49,13 @@ export default function PurchaseOrdersPage() {
   const [receiveData, setReceiveData] = React.useState<any[]>([]);
 
   const fetchInitialData = async () => {
+    if (!currentUser?.storeId) return;
     try {
       setLoading(true);
       const [posRes, supRes, prodRes] = await Promise.all([
-        fetch('/api/purchase-orders'),
-        fetch('/api/suppliers'),
-        fetch('/api/products')
+        fetch(`/api/purchase-orders?storeId=${currentUser.storeId}`),
+        fetch(`/api/suppliers?storeId=${currentUser.storeId}`),
+        fetch(`/api/products?storeId=${currentUser.storeId}`)
       ]);
       
       if (posRes.ok) setPos(await posRes.json());
@@ -102,6 +103,7 @@ export default function PurchaseOrdersPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          store_id: currentUser?.storeId,
           supplier_id: selectedSupplier,
           items: poItems
         })
@@ -140,6 +142,7 @@ export default function PurchaseOrdersPage() {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          store_id: currentUser?.storeId,
           status: 'closed', // Automatically close for simplicity, or we can add 'partial' logic
           user_id: currentUser?.id,
           received_items: receiveData

@@ -1,19 +1,22 @@
 import { prisma } from '@/lib/prisma';
 
 export class SupplierService {
-  static async getAll() {
-    return prisma.supplier.findMany();
+  static async getAll(storeId: number) {
+    return prisma.supplier.findMany({
+      where: { store_id: storeId }
+    });
   }
 
-  static async getById(id: number) {
-    return prisma.supplier.findUnique({
-      where: { id },
+  static async getById(id: number, storeId: number) {
+    return prisma.supplier.findFirst({
+      where: { id, store_id: storeId },
     });
   }
 
   static async create(data: any) {
     return prisma.supplier.create({
       data: {
+        store_id: Number(data.store_id),
         name: data.name,
         contact_person: data.contact_person,
         phone: data.phone,
@@ -21,9 +24,9 @@ export class SupplierService {
     });
   }
 
-  static async update(id: number, data: any) {
+  static async update(id: number, storeId: number, data: any) {
     return prisma.supplier.update({
-      where: { id },
+      where: { id, store_id: storeId },
       data: {
         name: data.name,
         contact_person: data.contact_person,
@@ -32,9 +35,9 @@ export class SupplierService {
     });
   }
 
-  static async delete(id: number) {
+  static async delete(id: number, storeId: number) {
     return prisma.supplier.delete({
-      where: { id },
+      where: { id, store_id: storeId },
     });
   }
 }

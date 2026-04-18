@@ -16,6 +16,7 @@ export async function POST(req: Request) {
     const result = await StockLogService.create(data);
     return NextResponse.json(result, { status: 201 });
   } catch (error: any) {
+    console.error('[API_STOCK_LOGS_POST_ERROR]', error);
     return NextResponse.json({ error: error.message || 'Failed to create stock log' }, { status: 500 });
   }
 }

@@ -46,6 +46,9 @@ model Store {
   products   Product[]
   shifts     Shift[]
   sales      Sale[]
+  suppliers       Supplier[]
+  purchase_orders PurchaseOrder[]
+  audit_logs      AuditLog[]
 }
 
 model StoreMember {
@@ -70,7 +73,7 @@ model Category {
 model Product {
   id                  Int       @id @default(autoincrement())
   store_id            Int
-  category_id         Int
+  category_id         Int?
   sku                 String    @unique
   name                String
   purchase_price      Decimal   @db.Decimal(10, 2)
@@ -79,7 +82,7 @@ model Product {
   min_stock_threshold Int       @default(0)
 
   store      Store    @relation(fields: [store_id], references: [id], onDelete: Cascade)
-  category   Category @relation(fields: [category_id], references: [id])
+  category   Category? @relation(fields: [category_id], references: [id])
   sale_items SaleItem[]
   po_items   PoItem[]
   stock_logs StockLog[]
@@ -158,10 +161,12 @@ model SaleItem {
 
 model Supplier {
   id             Int    @id @default(autoincrement())
+  store_id       Int    
   name           String
   contact_person String?
   phone          String?
 
+  store           Store           @relation(fields: [store_id], references: [id], onDelete: Cascade)
   purchase_orders PurchaseOrder[]
 }
 
@@ -174,11 +179,13 @@ enum PoStatus {
 
 model PurchaseOrder {
   id          Int      @id @default(autoincrement())
+  store_id    Int      
   supplier_id Int
   total_cost  Decimal  @db.Decimal(10, 2)
   status      PoStatus @default(open)
   created_at  DateTime @default(now())
 
+  store    Store    @relation(fields: [store_id], references: [id], onDelete: Cascade)
   supplier Supplier @relation(fields: [supplier_id], references: [id])
   po_items PoItem[]
 }
@@ -208,6 +215,7 @@ model StockLog {
   user_id         String
   type            StockLogType
   quantity_change Int
+  purchase_price  Decimal      @default(0) @db.Decimal(10, 2)
   reference_id    String?
   created_at      DateTime     @default(now())
 
@@ -217,6 +225,7 @@ model StockLog {
 
 model AuditLog {
   id           Int      @id @default(autoincrement())
+  store_id     Int?     // Permiting null for system-wide logs if any
   user_id      String
   action       String
   target_table String
@@ -224,5 +233,6 @@ model AuditLog {
   new_values   Json?
   created_at   DateTime @default(now())
 
-  user User @relation(fields: [user_id], references: [id])
+  store Store? @relation(fields: [store_id], references: [id], onDelete: Cascade)
+  user  User   @relation(fields: [user_id], references: [id])
 }

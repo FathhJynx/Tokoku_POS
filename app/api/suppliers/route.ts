@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import { SupplierService } from '@/services/supplier.service';
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const suppliers = await SupplierService.getAll();
+    const { searchParams } = new URL(req.url);
+    const storeIdStr = searchParams.get('storeId');
+    if (!storeIdStr) return NextResponse.json({ error: 'storeId required' }, { status: 400 });
+    
+    const suppliers = await SupplierService.getAll(parseInt(storeIdStr));
     return NextResponse.json(suppliers);
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to fetch suppliers' }, { status: 500 });

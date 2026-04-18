@@ -10,8 +10,10 @@ import { useToast } from "@/components/ui/toast";
 import { Plus, Search, Truck, Phone, User as UserIcon, Trash2, Edit, Loader2 } from "lucide-react";
 import { CustomPagination } from "@/components/ui/custom-pagination";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAppState } from "@/components/providers/app-provider";
 
 export default function SuppliersPage() {
+  const { currentUser } = useAppState();
   const [suppliers, setSuppliers] = React.useState<any[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [query, setQuery] = React.useState("");
@@ -33,9 +35,10 @@ export default function SuppliersPage() {
   });
 
   const fetchSuppliers = async () => {
+    if (!currentUser?.storeId) return;
     try {
       setLoading(true);
-      const res = await fetch('/api/suppliers');
+      const res = await fetch(`/api/suppliers?storeId=${currentUser.storeId}`);
       if (res.ok) {
         setSuppliers(await res.json());
       }
@@ -76,10 +79,10 @@ export default function SuppliersPage() {
       const url = editingSupplier ? `/api/suppliers/${editingSupplier.id}` : '/api/suppliers';
       const method = editingSupplier ? 'PUT' : 'POST';
 
-      const res = await fetch(url, {
+      const res = await fetch(url + (editingSupplier ? `?storeId=${currentUser?.storeId}` : ''), {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({ ...formData, store_id: currentUser?.storeId })
       });
 
       if (res.ok) {
@@ -98,7 +101,7 @@ export default function SuppliersPage() {
     if (!confirm("Hapus supplier ini? Tindakan ini tidak bisa dibatalkan.")) return;
     try {
       setIsProcessing(true);
-      const res = await fetch(`/api/suppliers/${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/suppliers/${id}?storeId=${currentUser?.storeId}`, { method: 'DELETE' });
       if (res.ok) {
         toast({ title: "Supplier dihapus" });
         fetchSuppliers();

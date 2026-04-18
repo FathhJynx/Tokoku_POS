@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ArrowRight, User, Clock, Database, FileText, ArrowDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -9,6 +10,135 @@ import { useToast } from "@/components/ui/toast";
 import { Badge } from "@/components/ui/badge";
 import { CustomPagination } from "@/components/ui/custom-pagination";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+import { useAppState } from "@/components/providers/app-provider";
+
+// Human-readable field labels
+const fieldLabels: Record<string, string> = {
+  stock: "Stok",
+  current_stock: "Stok Saat Ini",
+  purchase_price: "Harga Beli (HPP)",
+  selling_price: "Harga Jual",
+  quantity_change: "Perubahan Stok",
+  name: "Nama Produk",
+  sku: "Kode SKU",
+  sale_id: "ID Transaksi",
+  total: "Total Transaksi",
+  payment: "Metode Bayar",
+  items_count: "Jumlah Item",
+  shift_id: "ID Shift",
+  opening_balance: "Saldo Awal",
+  actual_closing_balance: "Saldo Akhir",
+  closing_time: "Waktu Tutup",
+  id: "ID",
+  product_id: "ID Produk",
+  qty: "Jumlah",
+  price: "Harga Satuan",
+  margin: "Margin Keuntungan",
+  selisih: "Selisih Stok",
+};
+
+function getLabel(key: string): string {
+  return fieldLabels[key] || key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function formatValue(key: string, value: any): string {
+  if (value === null || value === undefined) return "-";
+  
+  // Currency fields
+  if (['purchase_price', 'selling_price', 'total', 'opening_balance', 'actual_closing_balance', 'price', 'unit_price'].includes(key)) {
+    return `Rp${Number(value).toLocaleString('id-ID')}`;
+  }
+  
+  // Payment method
+  if (key === 'payment') {
+    const methods: Record<string, string> = { cash: 'Tunai', qris: 'QRIS', transfer: 'Transfer' };
+    return methods[value] || String(value);
+  }
+
+  // Date fields
+  if (key === 'closing_time' || key === 'created_at') {
+    try { return new Date(value).toLocaleString('id-ID'); } catch { return String(value); }
+  }
+
+  // Quantity change with sign
+  if (key === 'quantity_change') {
+    const n = Number(value);
+    return `${n > 0 ? '+' : ''}${n} Unit`;
+  }
+
+  // Stock
+  if (key === 'stock' || key === 'current_stock') {
+    return `${Number(value)} Unit`;
+  }
+
+  // Arrays (like items list)
+  if (Array.isArray(value)) {
+    return `${value.length} item`;
+  }
+
+  return String(value);
+}
+
+function ValueCard({ label, data, variant }: { label: string; data: any; variant: 'old' | 'new' }) {
+  if (!data || (typeof data === 'object' && Object.keys(data).length === 0)) {
+    return (
+      <div className={cn(
+        "rounded-2xl border p-5 space-y-3",
+        variant === 'old' ? "bg-white border-slate-200" : "bg-sky-50/50 border-sky-200"
+      )}>
+        <Badge variant={variant === 'old' ? "secondary" : "default"} className={cn("rounded-lg px-3 text-[10px] font-bold uppercase", variant === 'new' && "bg-sky-600")}>{label}</Badge>
+        <p className="text-sm text-slate-400 italic">Tidak ada data</p>
+      </div>
+    );
+  }
+
+  // Filter out nested arrays for main display
+  const entries = Object.entries(data).filter(([_, v]) => !Array.isArray(v));
+  const arrayEntries = Object.entries(data).filter(([_, v]) => Array.isArray(v));
+
+  return (
+    <div className={cn(
+      "rounded-2xl border p-5 space-y-3",
+      variant === 'old' ? "bg-white border-slate-200" : "bg-sky-50/50 border-sky-200"
+    )}>
+      <Badge variant={variant === 'old' ? "secondary" : "default"} className={cn("rounded-lg px-3 text-[10px] font-bold uppercase tracking-wider", variant === 'new' && "bg-sky-600")}>{label}</Badge>
+      <div className="space-y-1">
+        {entries.map(([key, val]) => (
+          <div key={key} className="flex items-center justify-between py-2 border-b border-dashed border-slate-100 last:border-0">
+            <span className="text-xs text-slate-500 font-medium">{getLabel(key)}</span>
+            <span className={cn(
+              "text-sm font-bold",
+              variant === 'new' ? "text-sky-700" : "text-slate-900",
+              key === 'quantity_change' && Number(val) > 0 && "text-emerald-600",
+              key === 'quantity_change' && Number(val) < 0 && "text-red-600"
+            )}>
+              {formatValue(key, val)}
+            </span>
+          </div>
+        ))}
+      </div>
+      {arrayEntries.map(([key, val]) => (
+        <div key={key} className="mt-3">
+          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-2">{getLabel(key)}</p>
+          <div className="space-y-1.5">
+            {(val as any[]).map((item, i) => (
+              <div key={i} className="flex items-center gap-2 bg-slate-50 rounded-lg px-3 py-1.5 text-[11px]">
+                <span className="text-slate-400 font-mono w-5">#{i + 1}</span>
+                {Object.entries(item).map(([k, v]) => (
+                  <span key={k} className="text-slate-600">
+                    <span className="text-slate-400">{getLabel(k)}:</span>{' '}
+                    <span className="font-semibold text-slate-900">{formatValue(k, v)}</span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function AuditPage() {
   const [logs, setLogs] = React.useState<any[]>([]);
@@ -18,16 +148,18 @@ export default function AuditPage() {
     module: "",
   });
   const [loading, setLoading] = React.useState(true);
+  const { currentUser, isReady } = useAppState();
   const { toast } = useToast();
 
   // Pagination
   const [page, setPage] = React.useState(1);
   const pageSize = 10;
 
-  const fetchLogs = async () => {
+  const fetchLogs = React.useCallback(async () => {
+    if (!currentUser?.storeId) return;
     try {
       setLoading(true);
-      const res = await fetch('/api/audit-logs');
+      const res = await fetch(`/api/audit-logs?storeId=${currentUser.storeId}`);
       if (res.ok) {
         const data = await res.json();
         setLogs(data);
@@ -37,11 +169,13 @@ export default function AuditPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentUser?.storeId]);
 
   React.useEffect(() => {
-    fetchLogs();
-  }, []);
+    if (isReady && currentUser?.storeId) {
+      fetchLogs();
+    }
+  }, [isReady, currentUser?.storeId, fetchLogs]);
 
   const selectedEntry = logs.find((entry) => entry.id === selectedId) ?? null;
 
@@ -161,39 +295,83 @@ export default function AuditPage() {
         />
       </Card>
 
+      {/* Detail Dialog */}
       <Dialog open={Boolean(selectedId)} onOpenChange={(open) => !open && setSelectedId(null)}>
-        <DialogContent className="max-w-2xl rounded-[32px] p-0 overflow-hidden border-none shadow-2xl">
-          <div className="bg-slate-950 p-8 text-white">
+        <DialogContent className="max-w-2xl rounded-[28px] p-0 overflow-hidden border-none shadow-2xl">
+          {/* Header */}
+          <div className="bg-slate-950 px-8 py-6 text-white">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-black">Audit Detail</DialogTitle>
-              <DialogDescription className="text-slate-400 font-mono text-xs">LOG_ID: {selectedEntry?.id} | TABLE: {selectedEntry?.target_table}</DialogDescription>
+              <DialogTitle className="text-xl font-bold">{selectedEntry?.action || 'Audit Detail'}</DialogTitle>
+              <DialogDescription className="text-slate-400 text-xs mt-1">
+                Waktu: {selectedEntry ? new Date(selectedEntry.created_at).toLocaleString('id-ID') : '-'}
+              </DialogDescription>
             </DialogHeader>
-          </div>
-          <div className="p-8 bg-slate-50">
-            {selectedEntry ? (
-              <div className="grid gap-6 md:grid-cols-2">
-                <div className="space-y-3">
-                  <Badge variant="secondary" className="rounded-lg px-3">NILAI LAMA</Badge>
-                  <pre className="rounded-2xl border border-slate-200 bg-white p-5 text-[10px] font-mono overflow-auto max-h-[350px] shadow-sm">
-                    {JSON.stringify(selectedEntry.old_values, null, 2) || '// Tidak ada data'}
-                  </pre>
+            {/* Meta row */}
+            {selectedEntry && (
+              <div className="flex flex-wrap gap-4 mt-5">
+                <div className="flex items-center gap-2 bg-white/5 rounded-lg px-3 py-2">
+                  <User className="w-3.5 h-3.5 text-sky-400" />
+                  <span className="text-xs font-medium">{selectedEntry.user?.username || 'System'}</span>
+                  <Badge className="bg-sky-500/20 text-sky-300 border-0 text-[9px] font-bold uppercase px-1.5 py-0">{selectedEntry.user?.role || 'service'}</Badge>
                 </div>
-                <div className="space-y-3">
-                  <Badge className="rounded-lg px-3 bg-sky-600">NILAI BARU</Badge>
-                  <pre className="rounded-2xl border border-sky-100 bg-sky-50/30 p-5 text-[10px] font-mono text-sky-900 overflow-auto max-h-[350px] shadow-sm">
-                    {JSON.stringify(selectedEntry.new_values, null, 2) || '// Tidak ada perubahan'}
-                  </pre>
+                <div className="flex items-center gap-2 bg-white/5 rounded-lg px-3 py-2">
+                  <Database className="w-3.5 h-3.5 text-slate-400" />
+                  <span className="text-xs font-medium text-slate-300">Modul: {selectedEntry.target_table}</span>
+                </div>
+                <div className="flex items-center gap-2 bg-white/5 rounded-lg px-3 py-2">
+                  <FileText className="w-3.5 h-3.5 text-slate-400" />
+                  <span className="text-xs font-mono text-slate-400">ID #{selectedEntry.id}</span>
                 </div>
               </div>
+            )}
+          </div>
+
+          {/* Body */}
+          <div className="p-6 bg-slate-50 space-y-4 max-h-[60vh] overflow-y-auto custom-scrollbar">
+            {selectedEntry ? (
+              <>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <ValueCard label="Sebelum" data={selectedEntry.old_values} variant="old" />
+                  <ValueCard label="Sesudah" data={selectedEntry.new_values} variant="new" />
+                </div>
+
+                {/* Visual diff for matching keys */}
+                {selectedEntry.old_values && selectedEntry.new_values && (() => {
+                  const oldKeys = Object.keys(selectedEntry.old_values).filter(k => !Array.isArray(selectedEntry.old_values[k]));
+                  const changedKeys = oldKeys.filter(k => 
+                    k in selectedEntry.new_values && 
+                    String(selectedEntry.old_values[k]) !== String(selectedEntry.new_values[k])
+                  );
+                  if (changedKeys.length === 0) return null;
+                  return (
+                    <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-5 space-y-3">
+                      <p className="text-[10px] font-bold text-amber-600 uppercase tracking-widest">Ringkasan Perubahan</p>
+                      <div className="space-y-2">
+                        {changedKeys.map(key => (
+                          <div key={key} className="flex items-center gap-3 text-sm">
+                            <span className="text-slate-500 font-medium min-w-[120px]">{getLabel(key)}</span>
+                            <span className="font-semibold text-red-500 line-through">{formatValue(key, selectedEntry.old_values[key])}</span>
+                            <ArrowRight className="w-4 h-4 text-amber-500 shrink-0" />
+                            <span className="font-bold text-emerald-600">{formatValue(key, selectedEntry.new_values[key])}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </>
             ) : null}
-            <div className="mt-8 flex justify-end">
-              <Button variant="default" onClick={() => setSelectedId(null)} className="rounded-xl px-10 h-11 bg-slate-900">
-                Selesai Tinjau
-              </Button>
-            </div>
+          </div>
+
+          {/* Footer */}
+          <div className="bg-white border-t border-slate-100 px-6 py-4 flex justify-end">
+            <Button variant="default" onClick={() => setSelectedId(null)} className="rounded-xl px-8 h-10 bg-slate-900 text-sm font-bold">
+              Tutup
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
     </div>
   );
 }
+
