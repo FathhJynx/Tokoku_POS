@@ -54,7 +54,7 @@ export default function RegisterPage() {
   }, [isReady, currentUser, router]);
 
   return (
-    <main className="min-h-screen flex">
+    <main className="min-h-screen flex overflow-hidden">
       {/* Left Panel — Branding */}
       <div className="hidden lg:flex w-[45%] bg-[#0f2b4a] relative overflow-hidden flex-col justify-between p-12">
         <div className="absolute top-[-20%] right-[-20%] w-[60%] h-[60%] rounded-full bg-sky-500/10 blur-[100px]" />

@@ -1,6 +1,8 @@
 # 🏪 TokoKu POS - Smart Inventory & Cashier System
 
-![TokoKu Header](https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&q=80&w=1200)
+<div align="center">
+  <img src="public/logo-readme.png" alt="TokoKu Logo" width="400" />
+</div>
 
 **TokoKu** adalah sistem Point of Sale (POS) modern berbasis web yang dirancang untuk efisiensi operasional toko retail, manajemen inventaris yang cerdas, dan audit keuangan yang presisi. Dibangun dengan teknologi terbaru untuk performa maksimal dan antarmuka premium.
 

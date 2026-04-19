@@ -31,7 +31,7 @@ export default function LandingPage() {
 
   const handleDashboardRedirect = () => {
     if (currentUser) {
-      router.push(defaultRouteByRole[currentUser.role]);
+      router.push('/kelola');
     }
   };
 
@@ -71,7 +71,7 @@ export default function LandingPage() {
           <div className="flex items-center gap-2.5">
             {isReady && currentUser ? (
                <Button className="bg-[#0f2b4a] text-white hover:bg-[#1a3d5c] rounded-xl px-5 h-9 font-bold text-xs shadow-sm" onClick={() => router.push('/kelola')}>
-                 Dashboard
+                 Kelola Toko
                </Button>
             ) : (
                <>
@@ -113,8 +113,8 @@ export default function LandingPage() {
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row items-center gap-4">
             {isReady && currentUser ? (
-              <Button size="xl" className="h-14 px-8 text-base rounded-2xl bg-[#0f2b4a] text-white hover:bg-[#1a3d5c] shadow-lg shadow-[#0f2b4a]/15 hover:-translate-y-0.5 transition-all duration-300 font-bold group" onClick={() => router.push(defaultRouteByRole[currentUser.role])}>
-                 Buka Dashboard <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+              <Button size="xl" className="h-14 px-8 text-base rounded-2xl bg-[#0f2b4a] text-white hover:bg-[#1a3d5c] shadow-lg shadow-[#0f2b4a]/15 hover:-translate-y-0.5 transition-all duration-300 font-bold group" onClick={() => router.push('/kelola')}>
+                 Kelola Toko <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
               </Button>
             ) : (
               <>
@@ -292,7 +292,7 @@ export default function LandingPage() {
                <div className="pt-4 flex flex-wrap justify-center gap-4">
                   {isReady && currentUser ? (
                     <Button size="xl" className="h-14 px-10 text-base rounded-2xl bg-white text-[#0f2b4a] hover:bg-amber-50 font-black shadow-xl transition-all hover:-translate-y-0.5" onClick={handleDashboardRedirect}>
-                       Buka Dashboard <ArrowUpRight className="w-4 h-4 ml-2" />
+                       Kelola Toko <ArrowUpRight className="w-4 h-4 ml-2" />
                     </Button>
                   ) : (
                     <Button size="xl" className="h-14 px-10 text-base rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-white hover:from-amber-300 hover:to-orange-400 font-black shadow-xl shadow-amber-500/20 transition-all hover:-translate-y-0.5" onClick={() => router.push('/auth/register')}>

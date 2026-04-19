@@ -60,7 +60,7 @@ export default function StoreLoginPage() {
   };
 
   return (
-    <main className="min-h-screen flex">
+    <main className="min-h-screen flex overflow-hidden">
       {/* Left Panel — Store Branding */}
       <div className="hidden lg:flex w-[45%] bg-gradient-to-br from-[#0f2b4a] to-[#1a3d5c] relative overflow-hidden flex-col justify-between p-12">
         <div className="absolute top-[-20%] right-[-20%] w-[60%] h-[60%] rounded-full bg-amber-500/8 blur-[100px]" />

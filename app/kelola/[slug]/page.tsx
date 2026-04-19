@@ -192,7 +192,7 @@ export default function StoreDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 p-6 md:px-12 md:py-16 font-sans relative">
+    <div className="min-h-screen bg-white text-slate-900 p-6 md:px-12 md:py-16 font-sans relative overflow-hidden">
       <div className="absolute top-[-15%] right-[-5%] w-[50%] h-[50%] rounded-full bg-blue-50 blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] left-[-5%] w-[40%] h-[40%] rounded-full bg-amber-50 blur-[100px] pointer-events-none" />
       <div className="max-w-5xl mx-auto space-y-10 relative z-10">

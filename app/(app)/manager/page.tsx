@@ -161,110 +161,103 @@ export default function ManagerPage() {
                   className="h-3 rounded-full bg-slate-100"
                 />
              </div>
-          </CardContent>
-        </Card>
+           </CardContent>
+         </Card>
 
-        {/* Chart Section (Bar Chart) */}
-        <Card className="border-white/70 bg-white/90 shadow-sm rounded-[32px]">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 p-8">
-            <div className="space-y-1">
-              <CardTitle className="text-xl">Statistik Pemasukan vs Pengeluaran</CardTitle>
-              <CardDescription>Perbandingan efisiensi operasional berdasarkan periode.</CardDescription>
-            </div>
-            <Select value={period} onValueChange={(v: any) => setPeriod(v)}>
-              <SelectTrigger className="w-[120px] rounded-xl bg-slate-50 border-slate-200 font-bold">
-                <SelectValue placeholder="Periode" />
-              </SelectTrigger>
-              <SelectContent className="rounded-xl border-slate-100 shadow-xl">
-                 <SelectItem value="day" className="font-bold">Hari</SelectItem>
-                 <SelectItem value="month" className="font-bold">Bulan</SelectItem>
-                 <SelectItem value="year" className="font-bold">Tahun</SelectItem>
-              </SelectContent>
-            </Select>
-          </CardHeader>
-          <CardContent className="h-[350px] w-full px-8 pb-8">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={stats?.chartData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                <XAxis 
-                  dataKey="label" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{fill: '#64748B', fontSize: 11, fontWeight: 'bold'}}
-                  dy={10} 
-                />
-                <YAxis 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{fill: '#64748B', fontSize: 11, fontWeight: 'bold'}}
-                  tickFormatter={(value) => `Rp${(value / 1000).toLocaleString()}k`}
-                />
-                <Tooltip 
-                  cursor={{fill: 'rgba(226, 232, 240, 0.4)'}}
-                  contentStyle={{ 
-                    borderRadius: '20px', 
-                    border: '1px solid #E2E8F0', 
-                    boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)',
-                    backgroundColor: 'rgba(255, 255, 255, 0.98)',
-                    padding: '12px'
-                  }}
-                  itemStyle={{ fontWeight: 'black', fontSize: '13px' }}
-                />
-                <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px', fontWeight: 'bold' }} />
-                <Bar 
-                  dataKey="income" 
-                  name="Pemasukan" 
-                  fill="#0ea5e9" 
-                  radius={[6, 6, 0, 0]} 
-                  barSize={period === 'year' ? 40 : undefined}
-                />
-                <Bar 
-                  dataKey="expense" 
-                  name="Pengeluaran" 
-                  fill="#f43f5e" 
-                  radius={[6, 6, 0, 0]} 
-                  barSize={period === 'year' ? 40 : undefined}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      </div>
+         {/* Sales Performance Chart (Bar Chart) */}
+         <Card className="border-white/70 bg-white/90 shadow-sm rounded-[32px] overflow-hidden flex flex-col">
+           <CardHeader className="flex flex-row items-center justify-between space-y-0 p-8 pb-4">
+             <div className="space-y-1">
+               <CardTitle className="text-xl font-black text-[#0f2b4a] flex items-center gap-2">
+                 <TrendingUp className="w-5 h-5 text-emerald-500" /> Performa Penjualan
+               </CardTitle>
+               <CardDescription>Tren omset kargo operasional cabang.</CardDescription>
+             </div>
+             <Select value={period} onValueChange={(v: any) => setPeriod(v)}>
+               <SelectTrigger className="w-[100px] h-9 rounded-xl bg-slate-50 border-slate-200 font-bold text-[10px] uppercase tracking-wider">
+                 <SelectValue />
+               </SelectTrigger>
+               <SelectContent className="rounded-xl border-slate-100 shadow-xl">
+                  <SelectItem value="day" className="font-bold">Harian</SelectItem>
+                  <SelectItem value="month" className="font-bold">Bulanan</SelectItem>
+                  <SelectItem value="year" className="font-bold">Tahunan</SelectItem>
+               </SelectContent>
+             </Select>
+           </CardHeader>
+           <CardContent className="flex-1 min-h-[300px] w-full px-8 pb-8">
+             <ResponsiveContainer width="100%" height="100%">
+               <BarChart data={stats?.chartData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
+                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" opacity={0.5} />
+                 <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 'bold'}} dy={10} />
+                 <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 'bold'}} tickFormatter={(value) => `Rp${(value / 1000).toLocaleString()}k`} />
+                 <Tooltip cursor={{fill: 'rgba(59, 130, 246, 0.05)'}} contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', backgroundColor: 'white', padding: '12px' }} formatter={(value: any) => [`Rp${value.toLocaleString()}`, 'Omset']} />
+                 <Bar dataKey="income" fill="#3b82f6" radius={[6, 6, 0, 0]} barSize={period === 'year' ? 40 : 20} />
+               </BarChart>
+             </ResponsiveContainer>
+           </CardContent>
+         </Card>
+       </div>
 
-      {/* Finance History Section */}
-      <Card className="border-white/70 bg-white/90 shadow-sm rounded-[32px]">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 p-6 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-slate-900 rounded-2xl flex items-center justify-center">
-              <History className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <CardTitle className="text-lg">Histori Keuangan</CardTitle>
-              <CardDescription>Catatan transaksi pemasukan dan pengeluaran terbaru.</CardDescription>
-            </div>
-          </div>
-          <div className="flex gap-1 bg-slate-100 p-1 rounded-xl">
-            {(['all', 'income', 'expense'] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setHistoryFilter(f)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  historyFilter === f
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-700'
-                }`}
-              >
-                {f === 'all' ? 'Semua' : f === 'income' ? 'Pemasukan' : 'Pengeluaran'}
-              </button>
-            ))}
-          </div>
-        </CardHeader>
-        <CardContent className="px-6 pb-6">
-          <div className="space-y-2 max-h-[450px] overflow-y-auto pr-2">
-            {stats?.financeHistory && stats.financeHistory.length > 0 ? (
-              stats.financeHistory
-                .filter((item: any) => historyFilter === 'all' || item.type === historyFilter)
-                .map((item: any) => {
+       {/* SECOND ROW — Arus Kas & History */}
+       <div className="grid gap-4 xl:grid-cols-2">
+         {/* Profit & Loss Analysis Chart (Area Chart) */}
+         <Card className="border-white/70 bg-white/90 shadow-sm rounded-[32px] overflow-hidden">
+           <CardHeader className="p-8 pb-2">
+             <CardTitle className="text-xl font-black text-[#0f2b4a]">Analisis Arus Kas</CardTitle>
+             <CardDescription>Pemasukan vs Pengeluaran.</CardDescription>
+           </CardHeader>
+           <CardContent className="h-[300px] w-full px-8 pb-8">
+             <ResponsiveContainer width="100%" height="100%">
+               <AreaChart data={stats?.chartData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
+                 <defs>
+                   <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
+                     <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.1}/>
+                     <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
+                   </linearGradient>
+                 </defs>
+                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" opacity={0.5} />
+                 <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 'bold'}} />
+                 <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 'bold'}} tickFormatter={(value) => `Rp${(value / 1000).toLocaleString()}k`} />
+                 <Tooltip />
+                 <Area type="monotone" dataKey="income" stroke="#0ea5e9" fillOpacity={1} fill="url(#colorIncome)" strokeWidth={3} />
+                 <Area type="monotone" dataKey="expense" stroke="#f43f5e" fill="transparent" strokeWidth={2} strokeDasharray="5 5" />
+               </AreaChart>
+             </ResponsiveContainer>
+           </CardContent>
+         </Card>
+
+         {/* Finance History Section */}
+         <Card className="border-white/70 bg-white/90 shadow-sm rounded-[32px] overflow-hidden">
+           <CardHeader className="flex flex-row items-center justify-between space-y-0 p-8 pb-4">
+             <div className="flex items-center gap-3">
+               <div className="w-10 h-10 bg-slate-900 rounded-2xl flex items-center justify-center">
+                 <History className="w-5 h-5 text-white" />
+               </div>
+               <div>
+                 <CardTitle className="text-lg">Histori Keuangan</CardTitle>
+                 <CardDescription>Transaksi terbaru.</CardDescription>
+               </div>
+             </div>
+             <div className="flex gap-1 bg-slate-100 p-1 rounded-xl">
+               {(['all', 'income', 'expense'] as const).map((f) => (
+                 <button
+                   key={f}
+                   onClick={() => setHistoryFilter(f)}
+                   className={`px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all ${
+                     historyFilter === f ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'
+                   }`}
+                 >
+                   {f === 'all' ? 'Semua' : f === 'income' ? 'Masuk' : 'Keluar'}
+                 </button>
+               ))}
+             </div>
+           </CardHeader>
+           <CardContent className="px-6 pb-6">
+             <div className="space-y-2 max-h-[450px] overflow-y-auto pr-2">
+               {stats?.financeHistory && stats.financeHistory.length > 0 ? (
+                 stats.financeHistory
+                   .filter((item: any) => historyFilter === 'all' || item.type === historyFilter)
+                   .map((item: any) => {
                   const isIncome = item.type === 'income';
                   const categoryIcons: Record<string, React.ReactNode> = {
                     'Penjualan': <ShoppingCart className="w-4 h-4" />,
@@ -333,6 +326,7 @@ export default function ManagerPage() {
           </div>
         </CardContent>
       </Card>
+    </div>
 
       <section className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
         <Card className="border-white/70 bg-white/90 rounded-[32px]">

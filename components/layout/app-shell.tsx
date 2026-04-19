@@ -110,7 +110,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {/* Brand */}
             <div className="flex items-center gap-2 px-1 mb-5">
               <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center overflow-hidden shrink-0 border border-white/10">
-                <img src="/logo.png" alt="Tokoku Logo" className="w-full h-full object-cover scale-110" />
+                <img src={currentUser.logoUrl || "/logo.png"} alt="Tokoku Logo" className="w-full h-full object-cover scale-110" />
               </div>
               <div className="min-w-0">
                 <p className="text-[7px] uppercase font-bold tracking-[0.15em] text-sky-400 leading-none mb-0.5">POS</p>
